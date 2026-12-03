@@ -1,0 +1,7 @@
+## section px_c4
+## console: kernel 1.0.5838.1, 2026-11-29 run of probe build 19; data lines
+R0 R1 T0 at the start: off, 2D, pass, off+texture, stage 1 only, 2D with 2 stages 18
+FF000000 00000000 FF000000 37000000 00000000 37112233 FF000000 00000000
+FF3F3F00 FF000000 00000000 FF000000 FF000000 00000000 FF000000 37000000
+00000000 37112233
+ms 8 bytes 251

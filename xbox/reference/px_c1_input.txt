@@ -1,0 +1,20 @@
+## section px_c1_input
+## console: kernel 1.0.5838.1, 2026-11-27 run of probe build 17; data lines
+diffuse k/16: rgb
+@000000910(126)0F1110(126)
+diffuse k/16: a: as the one before
+diffuse k/256 x16: rgb
+@00000@08110@18120@28130@38140@48150@58160@68170@78180@88190@981A0@A81B0@B81C0@C81D0@D81E0@E81F0@F81FF
+diffuse k/256 x16: a: as the one before
+diffuse k/16, final combiner: rgb
+@000000910(126)0F1110(126)
+specular k/16: rgb
+@00000
+specular k/256 x16: rgb: as the one before
+gradient to 1 in 512 px
+@0000102(127)0402(126)
+gradient to 16/255 in 512 px, x16
+@00000@00E10@02E20@04E30@06E40@08E50@0AE60@0CE70@0EE80@10E90@12EA0@14EB0@16EC0@18ED0@1AEE0@1CEF0@1EEFF
+texel n + k/256, x16
+@00000@08010@18020@28030@38040@48050@58060@68070@78080@88090@980A0@A80B0@B80C0@C80D0@D80E0@E80F0@F80FF
+ms 29 bytes 701

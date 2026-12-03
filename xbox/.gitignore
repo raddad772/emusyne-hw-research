@@ -1,0 +1,8 @@
+*.obj
+*.exe
+*.d
+*.iso
+*.xbe
+bin/
+main.lib
+__pycache__/

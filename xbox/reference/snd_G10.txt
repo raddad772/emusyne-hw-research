@@ -1,0 +1,64 @@
+## section snd_G10
+## console: kernel 1.0.5838.1, 2026-11-27 run of probe build 17; data lines
+G10 jcc not taken at LA: ended
+  X:80 32: 5 0*4 AF7E50 AB12 0*5 C00319 C0 0*17 D0D0D0
+G10 jcc taken at LA: ended
+  X:80 32: 1*2 0*3 AF7E50 4 2 0*4 C08319 108 0*2 5D5D5D 4 2 C08319 108 1 0*9 D0D0D0
+G10 jmp at LA: ended
+  X:80 32: 1*2 0*3 AF7E50 4 2 0*4 C08319 108 0*2 5D5D5D 4 2 C08319 108 1 0*9 D0D0D0
+G10 jmp at LA-1: ended
+  X:80 32: 1*2 0*3 AF7E50 5 2 0*4 C08319 109 0*2 5D5D5D 5 2 C08319 109 1 0*9 D0D0D0
+G10 jcc taken at LA-1: ended
+  X:80 32: 1*2 0*3 AF7E50 5 2 0*4 C08319 109 0*2 5D5D5D 5 2 C08319 109 1 0*9 D0D0D0
+G10 2-word jmp ending at LA: ended
+  X:80 32: 1*2 0*3 AF7E50 4 2 0*4 C08319 109 0*2 5D5D5D 4 2 C08319 109 1 0*9 D0D0D0
+G10 jsr at LA-1: ended
+  X:80 32: 5*2 0*3 AF7E50 AB12 0*5 C00319 C0 0*17 D0D0D0
+G10 jclr taken ending at LA: ended
+  X:80 32: 1*2 0*3 AF7E50 4 2 0*4 C08319 109 0*2 5D5D5D 4 2 C08319 109 1 0*9 D0D0D0
+G10 jset not taken ending at LA: ended
+  X:80 32: 5 0*4 AF7E50 AB12 0*5 C00319 C0 0*17 D0D0D0
+G10 enddo at LA: NO END
+  X:80 32: 0*32
+G10 enddo at LA-1: NO END
+  X:80 32: 0*32
+G10 enddo at LA-2: ended
+  X:80 32: 1 0*4 AF7E50 AB12 0*5 C00319 C0 0*17 D0D0D0
+G10 rep at LA-1: ended
+  X:80 32: 5 F 0*3 AF7E50 AB12 0*5 C00319 C0 0*17 D0D0D0
+G10 rep at LA: ended
+  X:80 32: D 0*4 AF7E50 1 2 0*4 C08310 108 1 0*16 D0D0D0
+G10 brk taken at LA: ended
+  X:80 32: 1 0*4 AF7E50 AB12 0*5 C00319 C0 0*17 D0D0D0
+G10 brk taken at LA-1: NO END
+  X:80 32: 0*32
+G10 two loops, one LA: ended
+  X:80 32: 1 3 0*3 AF7E50 5 2 0*4 C08319 10A 0*17 D0D0D0
+G10 inner LA = outer LA-1: ended
+  X:80 32: 5 F 0*3 AF7E50 AB12 0*5 C00319 C0 0*17 D0D0D0
+G10 LC = 1 written at LA-2,-1: ended
+  X:80 32: 1 0*4 AF7E50 AB12 0*5 C00319 C0 0*17 D0D0D0
+G10 LC = 1 written ending at LA: ended
+  X:80 32: 2 0*4 AF7E50 1 0*5 C00319 C0 0*17 D0D0D0
+G10 bcc taken at LA: ended
+  X:80 32: 1*2 0*3 AF7E50 4 2 0*4 C08319 108 0*2 5D5D5D 4 2 C08319 108 1 0*9 D0D0D0
+G10 2-word move ending at LA: ended
+  X:80 32: 5 0*4 AF7E50 AB12 0*5 C00319 C0 0*17 D0D0D0
+G10 rts at LA: ended
+  X:80 32: 2 0*4 AF7E50 3 1 0*4 C08319 118 0*17 D0D0D0
+G10 jmp to LA: ended
+  X:80 32: 5*2 0*3 AF7E50 AB12 0*5 C00319 C0 0*17 D0D0D0
+G10 jmp to the top at LA: ended
+  X:80 32: D 0*4 AF7E50 AB12 0*5 C00310 C0 1 0*16 D0D0D0
+G10 do forever, brk at LA-1: ended
+  X:80 32: 1 0*4 AF7E50 AB11 2 0*4 C18319 10B 0*17 D0D0D0
+G10 one-word body: ended
+  X:80 32: 5 0*4 AF7E50 AB12 0*5 C00314 C0 0*17 D0D0D0
+G10 count 0: ended
+  X:80 32: 0*5 AF7E50 AB12 0*5 C00314 C0 0*17 D0D0D0
+G10 rep 0: ended
+  X:80 32: 0*5 AF7E50 AB12 0*5 C00314 C0 0*17 D0D0D0
+G10 ssh read at LA-1: ended
+  X:80 32: 2 0*2 C0 0 AF7E50 3 0*5 C08319 10A 0*17 D0D0D0
+G10 jmp at LA-2: ended
+  X:80 32: 1*2 0*3 AF7E50 5 2 0*4 C08319 10A 0*2 5D5D5D 5 2 C08319 10A 1 0*9 D0D0D0

@@ -1,0 +1,9 @@
+## section snd_frames
+## console: kernel 1.0.5838.1, 2026-11-27 run of probe build 17; data lines
+at the start FECTL 0007130F SECTL 0000000F ISTS 00000000 IEN 00000000 XGS 000071DC GP 3 EP 1 FEfree 80 lists FFFF 40 FFFF FFFF FFFF FFFF FFFF FFFF FFFF DEC 808/2DCF000
+the program in the GP: us 100774 xgs 4835 gp 151 over 0 ep 0 voice 0 fifo 0>0 ists 0 fectl 7130F secTl F
+GP X:10 C0FFE4 X:11 427 X:0-3 4000 59E0 800 2800
+the GP in reset: us 21008 xgs 1008 gp 0 over 0 ep 0 voice 0 fifo 0>0 ists 3 fectl 7930F secTl F
+protocol: us 100791 xgs 4836 gp 151 over 0 ep 0 voice 0 fifo 0>0 ists 0 fectl 7930F secTl F
+frames: coming (step 0)
+at the end FECTL 0007930F SECTL 0000000F ISTS 00000000 IEN 00000000 XGS 0000B2B3 GP 3 EP 1 FEfree 80 lists FFFF 40 FFFF FFFF FFFF FFFF FFFF FFFF FFFF DEC 8008/1

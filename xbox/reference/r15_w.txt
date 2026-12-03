@@ -1,0 +1,11 @@
+## section r15_w
+## console: kernel 1.0.5838.1, 2026-12-02 run of probe build 21; screen lines only (the data file then held none for it)
+| -- D: the same corners at another w: depths equal --
+| D equal:  same 38787/38787  w 4 38787/38787
+|      w 1 2 3 38787/38787  w 1 9 70 38787/38787
+|      w .01 5 5 38787/38787  w 1e6 38787/38787  w 0 38787/38787
+| -- D: one plane drawn with other triangles --
+| Z24 slope 37,23: equal 102399 lequal 102399 of 102399
+| Z24 slope .4,.3: equal 99984 lequal 100008 of 102399
+| Z16 slope 20,12: equal 102399 lequal 102399 of 102399
+| Z16 slope .4,.3: equal 102399 lequal 102399 of 102399

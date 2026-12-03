@@ -1,0 +1,6 @@
+## section snd_A13_modes
+## console: kernel 1.0.5838.1, 2026-11-27 run of probe build 17; data lines
+A13 SECTL mode 0: us 31002 xgs 0 gp 0 over 0 ep 0 voice 0 fifo 0>0 ists 0 fectl 7930F secTl 7
+A13 SECTL mode 1: us 31011 xgs 1488 gp 47 over 0 ep 0 voice 0 fifo 0>0 ists 0 fectl 7930F secTl F
+A13 mode 1 again: us 31013 xgs 1488 gp 0 over 0 ep 0 voice 0 fifo 0>0 ists 0 fectl 7930F secTl F
+A13 after: frames come

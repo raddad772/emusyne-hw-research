@@ -1,0 +1,76 @@
+# Original Xbox: what the probes measured
+
+Rules read off the console's numbers in `reference/`. One console was measured: kernel 1.0.5838.1, an HDTV pack, a
+1.2/1.3-class board (the video encoder answers at 8Ah). A rule here was settled by data unless it says "hypothesis".
+Section names in brackets point at the reference files.
+
+## Rasterizer and depth
+- **Positions:** each corner is truncated to 1/16 pixel before setup, and depths are floored, not rounded
+  (`r15_depths`: 128 of 128 depths exact under that rule).
+- **Depth between two steps** floors: a ramp from 1000 to 1001 across 64 pixels reads 1000 until the last pixel
+  (`r15_depths`).
+- **Polygon offset units** are floored to whole depth steps (toward minus infinity) before they are added
+  (`off_cal`).
+- **Near/far culling (SET_ZMIN_MAX_CONTROL bit 0)**, with a zeta buffer bound or not:
+  - the depth before the polygon offset is culled outside [clip min, clip max] strictly, with no slack, even when
+    ZCLAMP_EN is set (`off_ends`: a quad one unit under clip min is culled under both controls);
+  - the depth after the offset is tested per pixel: culled outside the range without ZCLAMP_EN, clamped into it with
+    it (`off_ends` ramps: exactly the one column past the end is culled);
+  - **a B8 color target clamps the offset depth whatever ZCLAMP_EN says**; G8B8 and 32-bit targets cull it, with the
+    zeta buffer at offset 0 or bound, and whatever the color mask (`off_title2`).
+- A depth of 2^24 or more is culled even with ZCLAMP_EN (`z24_end`).
+- CLEAR_SURFACE with the color bits F0h on a B8 target is refused with a DATA_ERROR.
+
+## Vertex unit
+- ARL is a plain floor (`arl`, 192 of 192 words).
+- NORMAL3S (S1) attributes are (2s + 1) / 65535; CMP components are widened to 16 bits first (`arl_s1`).
+- UB attributes are n / 255 rounded toward zero, never above n / 255 (`arl_s1`).
+- The MAC unit rounds toward zero (`mac`).
+- An inline vertex (immediate mode) sets attribute 3's current value; after array draws, the current value is that of
+  the last vertex fetched (`imm_diffuse`, `imm_fetch`).
+
+## Textures and the fixed pipeline
+- **Bump matrix:** SET_TEXTURE_SET_BUMP_ENV_MAT's four entries are s's and t's du coefficients, then t's and s's dv
+  coefficients: s' = s + m0 du + m3 dv, t' = t + m1 du + m2 dv (`tx_bump_entries`). du and dv are signed bytes / 128
+  whatever the filter's sign bits say (`tx_bump`).
+- **Shadow maps:** each texel the filter weighs is compared, then the results are filtered (percentage-closer). The
+  reference is R / Q with its sign; in the integer formats it is floored. The 24-bit format's greatest depth compares
+  equal to a reference at or past it (`tx_shadow`).
+- **Address mode 5** behaves like GL_CLAMP: the coordinate is clamped to [0, size] and the bilinear filter reaches the
+  border color, so the edge reads half edge texel, half border (`tx_wrap`, `tx_wrap_v`). Cylinder wrap (ADDRESS bits
+  4, 12, 20) takes the short way across the seam.
+- **Fog** is computed per pixel from a perspective-correct distance. With x = k0 + k1 d: linear x - 1, exp
+  2^(16(x - 1.5)), exp2 2^(-32(x - 1.5)^2); the linear output is floor(255 f + 63/1024). The planar generator 3 takes
+  no absolute value (`tx_fog`).
+- **Specular and spot curves** are one shape: clamp((x + k0) / (k1 x + k2)). An infinite viewer uses the first set
+  with x = N.H (unclamped, gated on N.L >= 0); a local viewer the second set with x = (N.H)^2 (`tx_spec`, `tx_spec2`).
+- **Color key** compares the key with the texel's stored bits (a 16-bit key for 565), keys each texel before
+  filtering, and before alpha kill (`tx_key`).
+- **Anisotropy:** level = log2(max(major / 2^aniso, minor)), with 2, 4 or 8 bilinear taps along the major axis
+  (`tx_aniso`).
+- A linear (rectangle) texture always filters with its MAG filter (`tx_lod_b`).
+- YUV textures are filtered before conversion (`tx_yuv`).
+- Quincunx and Gaussian kernels: 5 taps and 3x3 (1-2-1) (`tx_kernel`).
+- DXT1 three-color blocks are dithered with a fixed 4x4 pattern anchored to the texel, not the screen
+  (`tx_dxt_dither`); colors are expanded from 565 first.
+- PASS_THROUGH outputs floor(255 x + 63/1024) (`tx_coords`).
+- A palette's length is ignored: indices past it read the memory after it (`tx_palette`).
+- Points draw one pixel smaller than their size (`tx_points`).
+- A draw whose shader stage reads a disabled texture is dropped (STATE_INVALID) (`tx_none`).
+- SET_DOT_RGBMAPPING 5 and 6 are refused with a DATA_ERROR (`tx_dot`).
+- A cube map's zero direction reads +X face texel (0, 0) (`tx_cube`).
+
+## System
+- The CPU's TSC runs at 733.333 MHz and the ACPI PM timer at 3.375 MHz (`sy_ptimer`, `snd_A13`).
+- CPUID leaf 0 reports 2 as the highest leaf; this console's stepping is 68Ah (`sy_cpuid`).
+- The hard disk's bus-master DMA takes about 13.3 us plus bytes / 99.7 MB/s for reads that follow on (`sy_hdd`).
+- In 480p the field pin is constant; in 480i it is a once-a-frame pulse (`preamble` field lines, `sy_vblank`).
+- This unit's RTC crystal runs 19.7 ppm slow against the PM timer: a property of the unit, not a rule.
+
+## Sound (APU DSPs)
+- A REP whose count register is 0 runs its instruction zero times (`snd_G10`).
+- A taken jump, branch or call at a DO loop's last address still steps the loop counter (`snd_G10`).
+- Circular DMA rings start on a whole doubleword in format 1 too (`snd_rings`).
+- XGSCNT steps one sample at a time, at 48 kHz (`snd_A13`).
+- Hypothesis: the GP and EP charge clocks per instruction and catch up on frames they owe after a stall (`snd_T`,
+  `snd_EP`, `snd_G11`).

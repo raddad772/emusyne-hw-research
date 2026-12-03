@@ -1,0 +1,13 @@
+## section tx_points
+## console: kernel 1.0.5838.1, 2026-12-02 run of probe build 21; data lines
+point case 0: 8 across from 197, 8 down from 196, 64 pixels
+point case 1: 11 across from 195, 11 down from 195, 121 pixels
+point case 2: 16 across from 193, 16 down from 192, 256 pixels
+point case 3: 8 across from 197, 8 down from 196, 64 pixels
+point case 4: 18 across from 192, 18 down from 191, 324 pixels
+point case 5: 9 across from 196, 9 down from 196, 81 pixels
+point case 6: 63 across from 169, 63 down from 169, 3969 pixels
+point case 7: 24 across from 189, 24 down from 188, 576 pixels
+point case 8: 16 across from 193, 16 down from 192, 256 pixels
+point case 9: 63 across from 169, 63 down from 169, 3969 pixels
+point case 10: 4 across from 199, 4 down from 198, 16 pixels

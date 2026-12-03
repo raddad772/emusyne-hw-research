@@ -1,0 +1,46 @@
+## section imm_fetch
+## console: kernel 1.0.5838.1, 2026-11-29 run of probe build 20; data lines
+program W: drawn 256 center FF4080BF same 1
+fixed W: drawn 256 center FF4080BF same 1
+program path, set by arrays with v3 (drawn 256 center 00FF0080), read by arrays: drawn 256 center 00FF0080 same 1
+program path, set by arrays with v3 (drawn 256 center 00FF0080), read by array quads: drawn 256 center 00FF0080 same 1
+program path, set by arrays with v3 (drawn 256 center 00FF0080), read by elements: drawn 256 center 00FF0080 same 1
+program path, set by arrays with v3 (drawn 256 center 00FF0080), read by inline: drawn 256 center 00FF0080 same 1
+program path, set by arrays with v3 (drawn 256 center 00FF0080), read by imm quads: drawn 256 center 00FF0080 same 1
+program path, set by arrays with v3 (drawn 256 center 00FF0080), read by imm triangles: drawn 256 center 00FF0080 same 1
+program path, set by elements 345012 with v3 (drawn 256 center 00FF0080), read by arrays: drawn 256 center 00FF0080 same 1
+program path, set by elements 345012 with v3 (drawn 256 center 00FF0080), read by array quads: drawn 256 center 00FF0080 same 1
+program path, set by elements 345012 with v3 (drawn 256 center 00FF0080), read by elements: drawn 256 center 00FF0080 same 1
+program path, set by elements 345012 with v3 (drawn 256 center 00FF0080), read by inline: drawn 256 center 00FF0080 same 1
+program path, set by elements 345012 with v3 (drawn 256 center 00FF0080), read by imm quads: drawn 256 center 00FF0080 same 1
+program path, set by elements 345012 with v3 (drawn 256 center 00FF0080), read by imm triangles: drawn 256 center 00FF0080 same 1
+fixed path, set by arrays with v3 (drawn 256 center 00FF0080), read by arrays: drawn 256 center 00FF0080 same 1
+fixed path, set by arrays with v3 (drawn 256 center 00FF0080), read by array quads: drawn 256 center 00FF0080 same 1
+fixed path, set by arrays with v3 (drawn 256 center 00FF0080), read by elements: drawn 256 center 00FF0080 same 1
+fixed path, set by arrays with v3 (drawn 256 center 00FF0080), read by inline: drawn 256 center 00FF0080 same 1
+fixed path, set by arrays with v3 (drawn 256 center 00FF0080), read by imm quads: drawn 256 center 00FF0080 same 1
+fixed path, set by arrays with v3 (drawn 256 center 00FF0080), read by imm triangles: drawn 256 center 00FF0080 same 1
+fixed path, set by elements 345012 with v3 (drawn 256 center 00FF0080), read by arrays: drawn 256 center 00FF0080 same 1
+fixed path, set by elements 345012 with v3 (drawn 256 center 00FF0080), read by array quads: drawn 256 center 00FF0080 same 1
+fixed path, set by elements 345012 with v3 (drawn 256 center 00FF0080), read by elements: drawn 256 center 00FF0080 same 1
+fixed path, set by elements 345012 with v3 (drawn 256 center 00FF0080), read by inline: drawn 256 center 00FF0080 same 1
+fixed path, set by elements 345012 with v3 (drawn 256 center 00FF0080), read by imm quads: drawn 256 center 00FF0080 same 1
+fixed path, set by elements 345012 with v3 (drawn 256 center 00FF0080), read by imm triangles: drawn 256 center 00FF0080 same 1
+program which vertex, arrays (drawn 256 center FF9F00FF): read drawn 256 center FFBF00FF same 1 = v5
+program which vertex, elements 345012 (drawn 256 center FF9F00FF): read drawn 256 center FF6000FF same 1 = v2
+program which vertex, elements 012345345012 (drawn 256 center FF9F00FF): read drawn 256 center FFBF00FF same 1 = v5
+program which vertex, inline (drawn 256 center FF9F00FF): read drawn 256 center FFBF00FF same 1 = v5
+program which vertex, imm triangles (drawn 256 center FF9F00FF): read drawn 256 center FFBF00FF same 1 = v5
+fixed which vertex, arrays (drawn 256 center FF9F00FF): read drawn 256 center FFBF00FF same 1 = v5
+fixed which vertex, elements 345012 (drawn 256 center FF9F00FF): read drawn 256 center FF6000FF same 1 = v2
+fixed which vertex, elements 012345345012 (drawn 256 center FF9F00FF): read drawn 256 center FFBF00FF same 1 = v5
+fixed which vertex, inline (drawn 256 center FF9F00FF): read drawn 256 center FFBF00FF same 1 = v5
+fixed which vertex, imm triangles (drawn 256 center FF9F00FF): read drawn 256 center FFBF00FF same 1 = v5
+program title order, then nothing (center 0F0F0F0F), then the volume as an imm fan: stencil 1 at 0 of 256
+program title order, then arrays (center FF606060), then the volume as an imm fan: stencil 1 at 256 of 256
+program title order, then elements (center FF606060), then the volume as an imm fan: stencil 1 at 256 of 256
+program title order, then inline (center FF606060), then the volume as an imm fan: stencil 1 at 256 of 256
+fixed title order, then nothing (center 0F0F0F0F), then the volume as an imm fan: stencil 1 at 0 of 256
+fixed title order, then arrays (center FF606060), then the volume as an imm fan: stencil 1 at 256 of 256
+fixed title order, then elements (center FF606060), then the volume as an imm fan: stencil 1 at 256 of 256
+fixed title order, then inline (center FF606060), then the volume as an imm fan: stencil 1 at 256 of 256

@@ -1,0 +1,28 @@
+## section px_r20
+## console: kernel 1.0.5838.1, 2026-11-29 run of probe build 19; data lines
+type 0 set 0: 122 pixels, x 0-20 y 0-30
+corner 0,0 1, 10,20 1, 20,30 1, 21,31 0
+type 0 set 1: 242 pixels, x 10-40 y 20-30
+corner 0,0 0, 10,20 1, 20,30 1, 21,31 0
+type 0 set 2: 206 pixels, x 10-25 y 15-30
+corner 0,0 0, 10,20 1, 20,30 1, 21,31 0
+type 0 set 3: 122 pixels, x 0-20 y 0-30
+corner 0,0 1, 10,20 1, 20,30 1, 21,31 0
+type 0 set 4: 2 pixels, x 0-10 y 0-20
+corner 0,0 1, 10,20 1, 20,30 0, 21,31 0
+type 0 set 5: 4096 pixels, x 0-63 y 0-63
+corner 0,0 1, 10,20 1, 20,30 1, 21,31 1
+type 1 set 0: 3974 pixels, x 0-63 y 0-63
+corner 0,0 0, 10,20 0, 20,30 0, 21,31 1
+type 1 set 1: 3854 pixels, x 0-63 y 0-63
+corner 0,0 1, 10,20 0, 20,30 0, 21,31 1
+type 1 set 2: 3890 pixels, x 0-63 y 0-63
+corner 0,0 1, 10,20 0, 20,30 0, 21,31 1
+type 1 set 3: 3974 pixels, x 0-63 y 0-63
+corner 0,0 0, 10,20 0, 20,30 0, 21,31 1
+type 1 set 4: 4094 pixels, x 0-63 y 0-63
+corner 0,0 0, 10,20 0, 20,30 1, 21,31 1
+type 1 set 5: 0 pixels, x 999--1 y 999--1
+corner 0,0 0, 10,20 0, 20,30 0, 21,31 0
+errors 2
+ms 16 bytes 1004

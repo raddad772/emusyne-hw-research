@@ -1,0 +1,74 @@
+## section off_title2
+## console: kernel 1.0.5838.1, 2026-12-02 run of probe build 23; data lines
+argb zeta0 ctl 1 lo: before 0 drawn 256 outside 0
+argb zeta0 ctl 1 lo game -1.25 -5: before 0 drawn 0 outside 0
+argb zeta0 ctl 1 lo -1: before 0 drawn 0 outside 0
+argb zeta0 ctl 1 lo-1: before 0 drawn 0 outside 0
+argb zeta0 ctl 1 hi game -1.25 -5: before 0 drawn 256 outside 0
+argb zeta0 ctl 1 hi +5: before 0 drawn 0 outside 0
+argb zeta0 ctl 11 lo: before 0 drawn 256 outside 0
+argb zeta0 ctl 11 lo game -1.25 -5: before 0 drawn 256 outside 0
+argb zeta0 ctl 11 lo -1: before 0 drawn 256 outside 0
+argb zeta0 ctl 11 lo-1: before 0 drawn 0 outside 0
+argb zeta0 ctl 11 hi game -1.25 -5: before 0 drawn 256 outside 0
+argb zeta0 ctl 11 hi +5: before 0 drawn 256 outside 0
+argb zeta0 mask b ctl 1 lo: before 0 drawn 256 outside 0
+argb zeta0 mask b ctl 1 lo game -1.25 -5: before 0 drawn 0 outside 0
+argb zeta0 mask b ctl 1 lo -1: before 0 drawn 0 outside 0
+argb zeta0 mask b ctl 1 lo-1: before 0 drawn 0 outside 0
+argb zeta0 mask b ctl 1 hi game -1.25 -5: before 0 drawn 256 outside 0
+argb zeta0 mask b ctl 1 hi +5: before 0 drawn 0 outside 0
+argb zeta0 mask b ctl 11 lo: before 0 drawn 256 outside 0
+argb zeta0 mask b ctl 11 lo game -1.25 -5: before 0 drawn 256 outside 0
+argb zeta0 mask b ctl 11 lo -1: before 0 drawn 256 outside 0
+argb zeta0 mask b ctl 11 lo-1: before 0 drawn 0 outside 0
+argb zeta0 mask b ctl 11 hi game -1.25 -5: before 0 drawn 256 outside 0
+argb zeta0 mask b ctl 11 hi +5: before 0 drawn 256 outside 0
+b8 zeta0 mask b ctl 1 lo: before 0 drawn 256 outside 0
+b8 zeta0 mask b ctl 1 lo game -1.25 -5: before 0 drawn 256 outside 0
+b8 zeta0 mask b ctl 1 lo -1: before 0 drawn 256 outside 0
+b8 zeta0 mask b ctl 1 lo-1: before 0 drawn 0 outside 0
+b8 zeta0 mask b ctl 1 hi game -1.25 -5: before 0 drawn 256 outside 0
+b8 zeta0 mask b ctl 1 hi +5: before 0 drawn 256 outside 0
+b8 zeta0 mask b ctl 11 lo: before 0 drawn 256 outside 0
+b8 zeta0 mask b ctl 11 lo game -1.25 -5: before 0 drawn 256 outside 0
+b8 zeta0 mask b ctl 11 lo -1: before 0 drawn 256 outside 0
+b8 zeta0 mask b ctl 11 lo-1: before 0 drawn 0 outside 0
+b8 zeta0 mask b ctl 11 hi game -1.25 -5: before 0 drawn 256 outside 0
+b8 zeta0 mask b ctl 11 hi +5: before 0 drawn 256 outside 0
+b8 zeta0 ctl 1 lo: before 0 drawn 256 outside 0
+b8 zeta0 ctl 1 lo game -1.25 -5: before 0 drawn 256 outside 0
+b8 zeta0 ctl 1 lo -1: before 0 drawn 256 outside 0
+b8 zeta0 ctl 1 lo-1: before 0 drawn 0 outside 0
+b8 zeta0 ctl 1 hi game -1.25 -5: before 0 drawn 256 outside 0
+b8 zeta0 ctl 1 hi +5: before 0 drawn 256 outside 0
+b8 zeta0 ctl 11 lo: before 0 drawn 256 outside 0
+b8 zeta0 ctl 11 lo game -1.25 -5: before 0 drawn 256 outside 0
+b8 zeta0 ctl 11 lo -1: before 0 drawn 256 outside 0
+b8 zeta0 ctl 11 lo-1: before 0 drawn 0 outside 0
+b8 zeta0 ctl 11 hi game -1.25 -5: before 0 drawn 256 outside 0
+b8 zeta0 ctl 11 hi +5: before 0 drawn 256 outside 0
+b8 zeta ctl 1 lo: before 0 drawn 256 outside 0
+b8 zeta ctl 1 lo game -1.25 -5: before 0 drawn 256 outside 0
+b8 zeta ctl 1 lo -1: before 0 drawn 256 outside 0
+b8 zeta ctl 1 lo-1: before 0 drawn 0 outside 0
+b8 zeta ctl 1 hi game -1.25 -5: before 0 drawn 256 outside 0
+b8 zeta ctl 1 hi +5: before 0 drawn 256 outside 0
+b8 zeta ctl 11 lo: before 0 drawn 256 outside 0
+b8 zeta ctl 11 lo game -1.25 -5: before 0 drawn 256 outside 0
+b8 zeta ctl 11 lo -1: before 0 drawn 256 outside 0
+b8 zeta ctl 11 lo-1: before 0 drawn 0 outside 0
+b8 zeta ctl 11 hi game -1.25 -5: before 0 drawn 256 outside 0
+b8 zeta ctl 11 hi +5: before 0 drawn 256 outside 0
+g8b8 zeta0 ctl 1 lo: before 0 drawn 256 outside 0
+g8b8 zeta0 ctl 1 lo game -1.25 -5: before 0 drawn 0 outside 0
+g8b8 zeta0 ctl 1 lo -1: before 0 drawn 0 outside 0
+g8b8 zeta0 ctl 1 lo-1: before 0 drawn 0 outside 0
+g8b8 zeta0 ctl 1 hi game -1.25 -5: before 0 drawn 256 outside 0
+g8b8 zeta0 ctl 1 hi +5: before 0 drawn 0 outside 0
+g8b8 zeta0 ctl 11 lo: before 0 drawn 256 outside 0
+g8b8 zeta0 ctl 11 lo game -1.25 -5: before 0 drawn 256 outside 0
+g8b8 zeta0 ctl 11 lo -1: before 0 drawn 256 outside 0
+g8b8 zeta0 ctl 11 lo-1: before 0 drawn 0 outside 0
+g8b8 zeta0 ctl 11 hi game -1.25 -5: before 0 drawn 256 outside 0
+g8b8 zeta0 ctl 11 hi +5: before 0 drawn 256 outside 0

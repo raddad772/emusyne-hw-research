@@ -1,0 +1,170 @@
+## section z24_end
+## console: kernel 1.0.5838.1, 2026-11-29 run of probe build 19; data lines
+ctl 1 title ffffff less: drawn 0 depth FFFFFF00 same 1
+ctl 1 title ffffff lequal: drawn 256 depth FFFFFF00 same 1
+ctl 1 title ffffff equal: drawn 256 depth FFFFFF00 same 1
+ctl 1 title ffffff greater: drawn 0 depth FFFFFF00 same 1
+ctl 1 title 800000 less: drawn 0 depth 80000000 same 1
+ctl 1 title 800000 greater: drawn 256 depth FFFFFF00 same 1
+ctl 1 title 800000 always: drawn 256 depth FFFFFF00 same 1
+ctl 1 16777214 ffffff less: drawn 256 depth FFFFFE00 same 1
+ctl 1 16777214 ffffff lequal: drawn 256 depth FFFFFE00 same 1
+ctl 1 16777214 ffffff equal: drawn 0 depth FFFFFF00 same 1
+ctl 1 16777214 ffffff greater: drawn 0 depth FFFFFF00 same 1
+ctl 1 16777214 800000 less: drawn 0 depth 80000000 same 1
+ctl 1 16777214 800000 greater: drawn 256 depth FFFFFE00 same 1
+ctl 1 16777214 800000 always: drawn 256 depth FFFFFE00 same 1
+ctl 1 16777215 ffffff less: drawn 0 depth FFFFFF00 same 1
+ctl 1 16777215 ffffff lequal: drawn 256 depth FFFFFF00 same 1
+ctl 1 16777215 ffffff equal: drawn 256 depth FFFFFF00 same 1
+ctl 1 16777215 ffffff greater: drawn 0 depth FFFFFF00 same 1
+ctl 1 16777215 800000 less: drawn 0 depth 80000000 same 1
+ctl 1 16777215 800000 greater: drawn 256 depth FFFFFF00 same 1
+ctl 1 16777215 800000 always: drawn 256 depth FFFFFF00 same 1
+ctl 1 16777215.5 ffffff less: drawn 0 depth FFFFFF00 same 1
+ctl 1 16777215.5 ffffff lequal: drawn 256 depth FFFFFF00 same 1
+ctl 1 16777215.5 ffffff equal: drawn 256 depth FFFFFF00 same 1
+ctl 1 16777215.5 ffffff greater: drawn 0 depth FFFFFF00 same 1
+ctl 1 16777215.5 800000 less: drawn 0 depth 80000000 same 1
+ctl 1 16777215.5 800000 greater: drawn 256 depth FFFFFF00 same 1
+ctl 1 16777215.5 800000 always: drawn 256 depth FFFFFF00 same 1
+ctl 1 16777215.75 ffffff less: drawn 0 depth FFFFFF00 same 1
+ctl 1 16777215.75 ffffff lequal: drawn 256 depth FFFFFF00 same 1
+ctl 1 16777215.75 ffffff equal: drawn 256 depth FFFFFF00 same 1
+ctl 1 16777215.75 ffffff greater: drawn 0 depth FFFFFF00 same 1
+ctl 1 16777215.75 800000 less: drawn 0 depth 80000000 same 1
+ctl 1 16777215.75 800000 greater: drawn 256 depth FFFFFF00 same 1
+ctl 1 16777215.75 800000 always: drawn 256 depth FFFFFF00 same 1
+ctl 1 16777216 ffffff less: drawn 0 depth FFFFFF00 same 1
+ctl 1 16777216 ffffff lequal: drawn 0 depth FFFFFF00 same 1
+ctl 1 16777216 ffffff equal: drawn 0 depth FFFFFF00 same 1
+ctl 1 16777216 ffffff greater: drawn 0 depth FFFFFF00 same 1
+ctl 1 16777216 800000 less: drawn 0 depth 80000000 same 1
+ctl 1 16777216 800000 greater: drawn 0 depth 80000000 same 1
+ctl 1 16777216 800000 always: drawn 0 depth 80000000 same 1
+ctl 1 16777216.5 ffffff less: drawn 0 depth FFFFFF00 same 1
+ctl 1 16777216.5 ffffff lequal: drawn 0 depth FFFFFF00 same 1
+ctl 1 16777216.5 ffffff equal: drawn 0 depth FFFFFF00 same 1
+ctl 1 16777216.5 ffffff greater: drawn 0 depth FFFFFF00 same 1
+ctl 1 16777216.5 800000 less: drawn 0 depth 80000000 same 1
+ctl 1 16777216.5 800000 greater: drawn 0 depth 80000000 same 1
+ctl 1 16777216.5 800000 always: drawn 0 depth 80000000 same 1
+ctl 1 16777217 ffffff less: drawn 0 depth FFFFFF00 same 1
+ctl 1 16777217 ffffff lequal: drawn 0 depth FFFFFF00 same 1
+ctl 1 16777217 ffffff equal: drawn 0 depth FFFFFF00 same 1
+ctl 1 16777217 ffffff greater: drawn 0 depth FFFFFF00 same 1
+ctl 1 16777217 800000 less: drawn 0 depth 80000000 same 1
+ctl 1 16777217 800000 greater: drawn 0 depth 80000000 same 1
+ctl 1 16777217 800000 always: drawn 0 depth 80000000 same 1
+ctl 1 16777218 ffffff less: drawn 0 depth FFFFFF00 same 1
+ctl 1 16777218 ffffff lequal: drawn 0 depth FFFFFF00 same 1
+ctl 1 16777218 ffffff equal: drawn 0 depth FFFFFF00 same 1
+ctl 1 16777218 ffffff greater: drawn 0 depth FFFFFF00 same 1
+ctl 1 16777218 800000 less: drawn 0 depth 80000000 same 1
+ctl 1 16777218 800000 greater: drawn 0 depth 80000000 same 1
+ctl 1 16777218 800000 always: drawn 0 depth 80000000 same 1
+ctl 1 33554432 ffffff less: drawn 0 depth FFFFFF00 same 1
+ctl 1 33554432 ffffff lequal: drawn 0 depth FFFFFF00 same 1
+ctl 1 33554432 ffffff equal: drawn 0 depth FFFFFF00 same 1
+ctl 1 33554432 ffffff greater: drawn 0 depth FFFFFF00 same 1
+ctl 1 33554432 800000 less: drawn 0 depth 80000000 same 1
+ctl 1 33554432 800000 greater: drawn 0 depth 80000000 same 1
+ctl 1 33554432 800000 always: drawn 0 depth 80000000 same 1
+ctl 1 direct 16777215 ffffff less: drawn 0 depth FFFFFF00 same 1
+ctl 1 direct 16777215 ffffff lequal: drawn 256 depth FFFFFF00 same 1
+ctl 1 direct 16777215 ffffff equal: drawn 256 depth FFFFFF00 same 1
+ctl 1 direct 16777215 ffffff greater: drawn 0 depth FFFFFF00 same 1
+ctl 1 direct 16777215 800000 less: drawn 0 depth 80000000 same 1
+ctl 1 direct 16777215 800000 greater: drawn 256 depth FFFFFF00 same 1
+ctl 1 direct 16777215 800000 always: drawn 256 depth FFFFFF00 same 1
+ctl 1 direct 16777216 ffffff less: drawn 0 depth FFFFFF00 same 1
+ctl 1 direct 16777216 ffffff lequal: drawn 0 depth FFFFFF00 same 1
+ctl 1 direct 16777216 ffffff equal: drawn 0 depth FFFFFF00 same 1
+ctl 1 direct 16777216 ffffff greater: drawn 0 depth FFFFFF00 same 1
+ctl 1 direct 16777216 800000 less: drawn 0 depth 80000000 same 1
+ctl 1 direct 16777216 800000 greater: drawn 0 depth 80000000 same 1
+ctl 1 direct 16777216 800000 always: drawn 0 depth 80000000 same 1
+ctl 11 title ffffff less: drawn 0 depth FFFFFF00 same 1
+ctl 11 title ffffff lequal: drawn 256 depth FFFFFF00 same 1
+ctl 11 title ffffff equal: drawn 256 depth FFFFFF00 same 1
+ctl 11 title ffffff greater: drawn 0 depth FFFFFF00 same 1
+ctl 11 title 800000 less: drawn 0 depth 80000000 same 1
+ctl 11 title 800000 greater: drawn 256 depth FFFFFF00 same 1
+ctl 11 title 800000 always: drawn 256 depth FFFFFF00 same 1
+ctl 11 16777214 ffffff less: drawn 256 depth FFFFFE00 same 1
+ctl 11 16777214 ffffff lequal: drawn 256 depth FFFFFE00 same 1
+ctl 11 16777214 ffffff equal: drawn 0 depth FFFFFF00 same 1
+ctl 11 16777214 ffffff greater: drawn 0 depth FFFFFF00 same 1
+ctl 11 16777214 800000 less: drawn 0 depth 80000000 same 1
+ctl 11 16777214 800000 greater: drawn 256 depth FFFFFE00 same 1
+ctl 11 16777214 800000 always: drawn 256 depth FFFFFE00 same 1
+ctl 11 16777215 ffffff less: drawn 0 depth FFFFFF00 same 1
+ctl 11 16777215 ffffff lequal: drawn 256 depth FFFFFF00 same 1
+ctl 11 16777215 ffffff equal: drawn 256 depth FFFFFF00 same 1
+ctl 11 16777215 ffffff greater: drawn 0 depth FFFFFF00 same 1
+ctl 11 16777215 800000 less: drawn 0 depth 80000000 same 1
+ctl 11 16777215 800000 greater: drawn 256 depth FFFFFF00 same 1
+ctl 11 16777215 800000 always: drawn 256 depth FFFFFF00 same 1
+ctl 11 16777215.5 ffffff less: drawn 0 depth FFFFFF00 same 1
+ctl 11 16777215.5 ffffff lequal: drawn 256 depth FFFFFF00 same 1
+ctl 11 16777215.5 ffffff equal: drawn 256 depth FFFFFF00 same 1
+ctl 11 16777215.5 ffffff greater: drawn 0 depth FFFFFF00 same 1
+ctl 11 16777215.5 800000 less: drawn 0 depth 80000000 same 1
+ctl 11 16777215.5 800000 greater: drawn 256 depth FFFFFF00 same 1
+ctl 11 16777215.5 800000 always: drawn 256 depth FFFFFF00 same 1
+ctl 11 16777215.75 ffffff less: drawn 0 depth FFFFFF00 same 1
+ctl 11 16777215.75 ffffff lequal: drawn 256 depth FFFFFF00 same 1
+ctl 11 16777215.75 ffffff equal: drawn 256 depth FFFFFF00 same 1
+ctl 11 16777215.75 ffffff greater: drawn 0 depth FFFFFF00 same 1
+ctl 11 16777215.75 800000 less: drawn 0 depth 80000000 same 1
+ctl 11 16777215.75 800000 greater: drawn 256 depth FFFFFF00 same 1
+ctl 11 16777215.75 800000 always: drawn 256 depth FFFFFF00 same 1
+ctl 11 16777216 ffffff less: drawn 0 depth FFFFFF00 same 1
+ctl 11 16777216 ffffff lequal: drawn 0 depth FFFFFF00 same 1
+ctl 11 16777216 ffffff equal: drawn 0 depth FFFFFF00 same 1
+ctl 11 16777216 ffffff greater: drawn 0 depth FFFFFF00 same 1
+ctl 11 16777216 800000 less: drawn 0 depth 80000000 same 1
+ctl 11 16777216 800000 greater: drawn 0 depth 80000000 same 1
+ctl 11 16777216 800000 always: drawn 0 depth 80000000 same 1
+ctl 11 16777216.5 ffffff less: drawn 0 depth FFFFFF00 same 1
+ctl 11 16777216.5 ffffff lequal: drawn 0 depth FFFFFF00 same 1
+ctl 11 16777216.5 ffffff equal: drawn 0 depth FFFFFF00 same 1
+ctl 11 16777216.5 ffffff greater: drawn 0 depth FFFFFF00 same 1
+ctl 11 16777216.5 800000 less: drawn 0 depth 80000000 same 1
+ctl 11 16777216.5 800000 greater: drawn 0 depth 80000000 same 1
+ctl 11 16777216.5 800000 always: drawn 0 depth 80000000 same 1
+ctl 11 16777217 ffffff less: drawn 0 depth FFFFFF00 same 1
+ctl 11 16777217 ffffff lequal: drawn 0 depth FFFFFF00 same 1
+ctl 11 16777217 ffffff equal: drawn 0 depth FFFFFF00 same 1
+ctl 11 16777217 ffffff greater: drawn 0 depth FFFFFF00 same 1
+ctl 11 16777217 800000 less: drawn 0 depth 80000000 same 1
+ctl 11 16777217 800000 greater: drawn 0 depth 80000000 same 1
+ctl 11 16777217 800000 always: drawn 0 depth 80000000 same 1
+ctl 11 16777218 ffffff less: drawn 0 depth FFFFFF00 same 1
+ctl 11 16777218 ffffff lequal: drawn 0 depth FFFFFF00 same 1
+ctl 11 16777218 ffffff equal: drawn 0 depth FFFFFF00 same 1
+ctl 11 16777218 ffffff greater: drawn 0 depth FFFFFF00 same 1
+ctl 11 16777218 800000 less: drawn 0 depth 80000000 same 1
+ctl 11 16777218 800000 greater: drawn 0 depth 80000000 same 1
+ctl 11 16777218 800000 always: drawn 0 depth 80000000 same 1
+ctl 11 33554432 ffffff less: drawn 0 depth FFFFFF00 same 1
+ctl 11 33554432 ffffff lequal: drawn 0 depth FFFFFF00 same 1
+ctl 11 33554432 ffffff equal: drawn 0 depth FFFFFF00 same 1
+ctl 11 33554432 ffffff greater: drawn 0 depth FFFFFF00 same 1
+ctl 11 33554432 800000 less: drawn 0 depth 80000000 same 1
+ctl 11 33554432 800000 greater: drawn 0 depth 80000000 same 1
+ctl 11 33554432 800000 always: drawn 0 depth 80000000 same 1
+ctl 11 direct 16777215 ffffff less: drawn 0 depth FFFFFF00 same 1
+ctl 11 direct 16777215 ffffff lequal: drawn 256 depth FFFFFF00 same 1
+ctl 11 direct 16777215 ffffff equal: drawn 256 depth FFFFFF00 same 1
+ctl 11 direct 16777215 ffffff greater: drawn 0 depth FFFFFF00 same 1
+ctl 11 direct 16777215 800000 less: drawn 0 depth 80000000 same 1
+ctl 11 direct 16777215 800000 greater: drawn 256 depth FFFFFF00 same 1
+ctl 11 direct 16777215 800000 always: drawn 256 depth FFFFFF00 same 1
+ctl 11 direct 16777216 ffffff less: drawn 0 depth FFFFFF00 same 1
+ctl 11 direct 16777216 ffffff lequal: drawn 0 depth FFFFFF00 same 1
+ctl 11 direct 16777216 ffffff equal: drawn 0 depth FFFFFF00 same 1
+ctl 11 direct 16777216 ffffff greater: drawn 0 depth FFFFFF00 same 1
+ctl 11 direct 16777216 800000 less: drawn 0 depth 80000000 same 1
+ctl 11 direct 16777216 800000 greater: drawn 0 depth 80000000 same 1
+ctl 11 direct 16777216 800000 always: drawn 0 depth 80000000 same 1

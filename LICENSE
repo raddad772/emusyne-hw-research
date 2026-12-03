@@ -1,0 +1,12 @@
+Required Notice: Copyright (c) 2024-2026 raddad772
+
+The code in this repository (everything except the hardware results and notes named below) is dual-licensed. You
+may use it under EITHER of these licenses, at your choice:
+
+  - the PolyForm Noncommercial License 1.0.0 (full text in LICENSE-POLYFORM-NC), or
+  - the GNU General Public License, version 2 or (at your option) any later version (full text in COPYING).
+
+SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR GPL-2.0-or-later
+
+The hardware results (every reference/ folder) and the hardware notes (every HARDWARE_NOTES.md) are licensed
+separately, under Creative Commons Attribution 4.0 International: see LICENSE-DATA.

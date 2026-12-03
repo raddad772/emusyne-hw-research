@@ -1,0 +1,12 @@
+## section mk_e9
+## console: kernel 1.0.5838.1, 2026-11-29 run of probe build 19; data lines
+before: pic masks F0 A6 pm1 status 0100 gpe0 status 0040 lpc bridge command/status 00B0000F
+reference pic mask 0021 byte: F0 F0 F0 F0 clocks 781 754 760 760
+port 00E9 byte: FF FF FF FF clocks 1195 1206 1200 1200
+port 00E9 word: FFFF FFFF FFFF FFFF clocks 2479 2503 2504 2498
+unused 00EB byte: FF FF FF FF clocks 1219 1194 1195 1194
+unused 00EB word: FFFF FFFF FFFF FFFF clocks 2479 2449 2459 2454
+unused 5000 byte: FF FF FF FF clocks 1199 1200 1222 1217
+unused 5000 word: FFFF FFFF FFFF FFFF clocks 1196 1200 1222 1222
+reference pic mask 0021 byte: F0 F0 F0 F0 clocks 753 754 771 777
+after: pic masks F0 A6 pm1 status 0100 gpe0 status 0040 lpc bridge command/status 00B0000F

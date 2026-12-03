@@ -1,0 +1,23 @@
+## section px_r8
+## console: kernel 1.0.5838.1, 2026-11-29 run of probe build 19; data lines
+clears 10 20 40 80 70 5
+11BB3344 1122CC44 112233DD AA223344 11BBCCDD
+clear under state 0: 4096 pixels, x 0-63 y 0-63
+clear under state 1: 4096 pixels, x 0-63 y 0-63
+clear under state 2: 4096 pixels, x 0-63 y 0-63
+clear under state 3: 4096 pixels, x 0-63 y 0-63
+clear under state 4: 4096 pixels, x 0-63 y 0-63
+clear under state 5: 4096 pixels, x 0-63 y 0-63
+clear under state 6: 4096 pixels, x 0-63 y 0-63
+clear under state 7: 576 pixels, x 8-31 y 8-31
+pixel (20,20) after each 8
+AABBCCDD AABBCCDD AABBCCDD AABBCCDD AABBCCDD AABBCCDD AABBCCDD AABBCCDD
+rect 10-20 12-15: 44 pixels, x 10-20 y 12-15
+rect 7-7 9-9: 1 pixels, x 7-7 y 9-9
+rect 300-339 230-249: 200 pixels, x 300-319 y 230-239
+rect 300-600 8-10: 60 pixels, x 300-319 y 8-10
+stencil after clears (55, then AA): z s zmask0 swmask0F ctl0 ztest0 both0 none 8
+55AA(6)55
+depth after the same (123456, then ABCDEF) 8
+00ABCDEF 00123456 00ABCDEF 00ABCDEF 00ABCDEF 00ABCDEF 00ABCDEF 00123456
+ms 283 bytes 961

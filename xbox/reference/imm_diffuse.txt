@@ -1,0 +1,60 @@
+## section imm_diffuse
+## console: kernel 1.0.5838.1, 2026-11-29 run of probe build 20; data lines
+program array only: imm drawn 0 center 00000000 same 0; array drawn 256 center FF4080BF same 1; first drawn 0 center 00000000
+program imm 4F_M (title): imm drawn 256 center 00FF0080 same 1; array drawn 256 center 00FF0080 same 1; first drawn 0 center 00000000
+program imm 4F_M last vertex x4: imm drawn 256 center 00FF0080 same 0; array drawn 256 center 8000FF00 same 1; first drawn 0 center 00000000
+program imm 4UB: imm drawn 256 center 000080FF same 1; array drawn 256 center 000080FF same 1; first drawn 0 center 00000000
+program imm diffuse 4F 1550h: imm drawn 256 center 00FF0080 same 1; array drawn 256 center 00FF0080 same 1; first drawn 0 center 00000000
+program imm no diffuse: imm drawn 256 center FF4080BF same 1; array drawn 256 center FF4080BF same 1; first drawn 0 center 00000000
+program imm, then W2 outside: imm drawn 256 center 00FF0080 same 1; array drawn 256 center BF0040FF same 1; first drawn 0 center 00000000
+program x before BEGIN, imm no diffuse: imm drawn 256 center 00FF0080 same 1; array drawn 256 center 00FF0080 same 1; first drawn 0 center 00000000
+program array with diffuse first: imm drawn 0 center 00000000 same 0; array drawn 256 center FF606060 same 1; first drawn 256 center FF606060
+program arrays twice: imm drawn 0 center 00000000 same 0; array drawn 256 center FF4080BF same 1; first drawn 256 center FF4080BF
+fixed array only: imm drawn 0 center 00000000 same 0; array drawn 256 center FF4080BF same 1; first drawn 0 center 00000000
+fixed imm 4F_M (title): imm drawn 256 center 00FF0080 same 1; array drawn 256 center 00FF0080 same 1; first drawn 0 center 00000000
+fixed imm 4F_M last vertex x4: imm drawn 256 center 00FF0080 same 0; array drawn 256 center 8000FF00 same 1; first drawn 0 center 00000000
+fixed imm 4UB: imm drawn 256 center 000080FF same 1; array drawn 256 center 000080FF same 1; first drawn 0 center 00000000
+fixed imm diffuse 4F 1550h: imm drawn 256 center 00FF0080 same 1; array drawn 256 center 00FF0080 same 1; first drawn 0 center 00000000
+fixed imm no diffuse: imm drawn 256 center FF4080BF same 1; array drawn 256 center FF4080BF same 1; first drawn 0 center 00000000
+fixed imm, then W2 outside: imm drawn 256 center 00FF0080 same 1; array drawn 256 center BF0040FF same 1; first drawn 0 center 00000000
+fixed x before BEGIN, imm no diffuse: imm drawn 256 center 00FF0080 same 1; array drawn 256 center 00FF0080 same 1; first drawn 0 center 00000000
+fixed array with diffuse first: imm drawn 0 center 00000000 same 0; array drawn 256 center FF606060 same 1; first drawn 256 center FF606060
+fixed arrays twice: imm drawn 0 center 00000000 same 0; array drawn 256 center FF4080BF same 1; first drawn 256 center FF4080BF
+program path, set by imm quads (drawn 256 center 00FF0080), read by arrays: drawn 256 center 00FF0080 same 1
+program path, set by imm quads (drawn 256 center 00FF0080), read by array quads: drawn 256 center 00FF0080 same 1
+program path, set by imm quads (drawn 256 center 00FF0080), read by elements: drawn 256 center 00FF0080 same 1
+program path, set by imm quads (drawn 256 center 00FF0080), read by inline: drawn 256 center 00FF0080 same 1
+program path, set by imm quads (drawn 256 center 00FF0080), read by imm quads: drawn 256 center 00FF0080 same 1
+program path, set by imm quads (drawn 256 center 00FF0080), read by imm triangles: drawn 256 center 00FF0080 same 1
+program path, set by imm triangles (drawn 256 center 00FF0080), read by arrays: drawn 256 center 00FF0080 same 1
+program path, set by imm triangles (drawn 256 center 00FF0080), read by array quads: drawn 256 center 00FF0080 same 1
+program path, set by imm triangles (drawn 256 center 00FF0080), read by elements: drawn 256 center 00FF0080 same 1
+program path, set by imm triangles (drawn 256 center 00FF0080), read by inline: drawn 256 center 00FF0080 same 1
+program path, set by imm triangles (drawn 256 center 00FF0080), read by imm quads: drawn 256 center 00FF0080 same 1
+program path, set by imm triangles (drawn 256 center 00FF0080), read by imm triangles: drawn 256 center 00FF0080 same 1
+program path, set by inline with v3 (drawn 256 center 00FF0080), read by arrays: drawn 256 center 00FF0080 same 1
+program path, set by inline with v3 (drawn 256 center 00FF0080), read by array quads: drawn 256 center 00FF0080 same 1
+program path, set by inline with v3 (drawn 256 center 00FF0080), read by elements: drawn 256 center 00FF0080 same 1
+program path, set by inline with v3 (drawn 256 center 00FF0080), read by inline: drawn 256 center 00FF0080 same 1
+program path, set by inline with v3 (drawn 256 center 00FF0080), read by imm quads: drawn 256 center 00FF0080 same 1
+program path, set by inline with v3 (drawn 256 center 00FF0080), read by imm triangles: drawn 256 center 00FF0080 same 1
+fixed path, set by imm quads (drawn 256 center 00FF0080), read by arrays: drawn 256 center 00FF0080 same 1
+fixed path, set by imm quads (drawn 256 center 00FF0080), read by array quads: drawn 256 center 00FF0080 same 1
+fixed path, set by imm quads (drawn 256 center 00FF0080), read by elements: drawn 256 center 00FF0080 same 1
+fixed path, set by imm quads (drawn 256 center 00FF0080), read by inline: drawn 256 center 00FF0080 same 1
+fixed path, set by imm quads (drawn 256 center 00FF0080), read by imm quads: drawn 256 center 00FF0080 same 1
+fixed path, set by imm quads (drawn 256 center 00FF0080), read by imm triangles: drawn 256 center 00FF0080 same 1
+fixed path, set by imm triangles (drawn 256 center 00FF0080), read by arrays: drawn 256 center 00FF0080 same 1
+fixed path, set by imm triangles (drawn 256 center 00FF0080), read by array quads: drawn 256 center 00FF0080 same 1
+fixed path, set by imm triangles (drawn 256 center 00FF0080), read by elements: drawn 256 center 00FF0080 same 1
+fixed path, set by imm triangles (drawn 256 center 00FF0080), read by inline: drawn 256 center 00FF0080 same 1
+fixed path, set by imm triangles (drawn 256 center 00FF0080), read by imm quads: drawn 256 center 00FF0080 same 1
+fixed path, set by imm triangles (drawn 256 center 00FF0080), read by imm triangles: drawn 256 center 00FF0080 same 1
+fixed path, set by inline with v3 (drawn 256 center 00FF0080), read by arrays: drawn 256 center 00FF0080 same 1
+fixed path, set by inline with v3 (drawn 256 center 00FF0080), read by array quads: drawn 256 center 00FF0080 same 1
+fixed path, set by inline with v3 (drawn 256 center 00FF0080), read by elements: drawn 256 center 00FF0080 same 1
+fixed path, set by inline with v3 (drawn 256 center 00FF0080), read by inline: drawn 256 center 00FF0080 same 1
+fixed path, set by inline with v3 (drawn 256 center 00FF0080), read by imm quads: drawn 256 center 00FF0080 same 1
+fixed path, set by inline with v3 (drawn 256 center 00FF0080), read by imm triangles: drawn 256 center 00FF0080 same 1
+set by imm quads in program, read by arrays in fixed: set drawn 256 center 00FF0080; drawn 256 center 00FF0080 same 1
+set by imm quads in fixed, read by arrays in program: set drawn 256 center 00FF0080; drawn 256 center 00FF0080 same 1

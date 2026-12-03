@@ -1,0 +1,29 @@
+## section snd_T
+## console: kernel 1.0.5838.1, 2026-11-27 run of probe build 17; data lines
+T GP nop15: instr 16 passes 100000 tsc 8806979 xgs 577 X:1D 0
+T GP nop31: instr 32 passes 100000 tsc 17610617 xgs 1153 X:1D 0
+T GP xy16: instr 17 passes 100000 tsc 9360821 xgs 613 X:1D 0
+T GP mac16: instr 17 passes 100000 tsc 9357581 xgs 613 X:1D 0
+T GP macxy16: instr 17 passes 100000 tsc 9356977 xgs 613 X:1D 0
+T GP move#long16: instr 17 passes 100000 tsc 18156817 xgs 1189 X:1D 0
+T GP xram16: instr 17 passes 100000 tsc 9355639 xgs 613 X:1D 0
+T GP mix16: instr 17 passes 100000 tsc 9356899 xgs 613 X:1D 0
+T GP c00-16: instr 17 passes 100000 tsc 9357219 xgs 613 X:1D 0
+T GP yram16: instr 17 passes 100000 tsc 9355547 xgs 613 X:1D 0
+T GP xwrite16: instr 17 passes 100000 tsc 9358213 xgs 613 X:1D 0
+T GP mixwrite16: instr 17 passes 100000 tsc 9354897 xgs 613 X:1D 0
+T GP pmove16: instr 17 passes 100000 tsc 53358835 xgs 3493 X:1D 0
+T GP do8x2nop: instr 18 passes 100000 tsc 12108951 xgs 793 X:1D 0
+T GP rep16nop: instr 18 passes 100000 tsc 12105465 xgs 792 X:1D 0
+T GP jmp16: instr 17 passes 100000 tsc 26960255 xgs 1764 X:1D 0
+T GP jcc-not16: instr 17 passes 100000 tsc 44564137 xgs 2917 X:1D 0
+T GP jclr-io-16: instr 17 passes 100000 tsc 36860541 xgs 2413 X:1D 0
+T GP movep-io16: instr 17 passes 100000 tsc 9351939 xgs 612 X:1D 0
+T GP jsr-rts8: instr 17 passes 100000 tsc 27510749 xgs 1801 X:1D 0
+T GP agu8: instr 17 passes 100000 tsc 22553969 xgs 1476 X:1D 0
+T GP acc-store8: instr 17 passes 100000 tsc 13754757 xgs 900 X:1D 0
+T GP div16: instr 17 passes 100000 tsc 9353197 xgs 612 X:1D 0
+T GP poll8: instr 17 passes 100000 tsc 23657291 xgs 1548 X:1D 0
+T GP long16: instr 17 passes 100000 tsc 9357977 xgs 612 X:1D 0
+T GP add#16: instr 17 passes 100000 tsc 18155595 xgs 1188 X:1D 0
+T GP nop31 x4: instr 32 passes 400000 tsc 70418427 xgs 4609 X:1D 0

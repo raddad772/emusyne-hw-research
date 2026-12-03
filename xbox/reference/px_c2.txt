@@ -1,0 +1,213 @@
+## section px_c2
+## console: kernel 1.0.5838.1, 2026-11-27 run of probe build 17; data lines
+func 0 ref 0 49
+0000000000000
+func 0 ref 1 49
+0000000000000
+func 0 ref 2 49
+0000000000000
+func 0 ref 63 49
+0000000000000
+func 0 ref 64 49
+0000000000000
+func 0 ref 127 49
+0000000000000
+func 0 ref 128 49
+0000000000000
+func 0 ref 129 49
+0000000000000
+func 0 ref 191 49
+0000000000000
+func 0 ref 254 49
+0000000000000
+func 0 ref 255 49
+0000000000000
+func 1 ref 0 49
+0000000000000
+func 1 ref 1 49
+FFFF800000000
+func 1 ref 2 49
+FFFF800000000
+func 1 ref 63 49
+FFFF800000000
+func 1 ref 64 49
+FFFF800000000
+func 1 ref 127 49
+FFFF800000000
+func 1 ref 128 49
+FFFF000000000
+func 1 ref 129 49
+FFFF800000000
+func 1 ref 191 49
+FFFF800000000
+func 1 ref 254 49
+FFFF800000000
+func 1 ref 255 49
+FFFF800000000
+func 2 ref 0 49
+FFFFFFFF80000
+func 2 ref 1 49
+00007FFF80000
+func 2 ref 2 49
+00007FFF80000
+func 2 ref 63 49
+00007FFF80000
+func 2 ref 64 49
+00007FFF80000
+func 2 ref 127 49
+00007FFF00000
+func 2 ref 128 49
+0000FFFF80000
+func 2 ref 129 49
+00007FFF80000
+func 2 ref 191 49
+00007FFF80000
+func 2 ref 254 49
+00007FFF80000
+func 2 ref 255 49
+00007FFFFFFF8
+func 3 ref 0 49
+FFFFFFFF80000
+func 3 ref 1 49
+FFFFFFFF80000
+func 3 ref 2 49
+FFFFFFFF80000
+func 3 ref 63 49
+FFFFFFFF80000
+func 3 ref 64 49
+FFFFFFFF80000
+func 3 ref 127 49
+FFFFFFFF00000
+func 3 ref 128 49
+FFFFFFFF80000
+func 3 ref 129 49
+FFFFFFFF80000
+func 3 ref 191 49
+FFFFFFFF80000
+func 3 ref 254 49
+FFFFFFFF80000
+func 3 ref 255 49
+FFFFFFFFFFFF8
+func 4 ref 0 49
+000000007FFF8
+func 4 ref 1 49
+000000007FFF8
+func 4 ref 2 49
+000000007FFF8
+func 4 ref 63 49
+000000007FFF8
+func 4 ref 64 49
+000000007FFF8
+func 4 ref 127 49
+00000000FFFF8
+func 4 ref 128 49
+000000007FFF8
+func 4 ref 129 49
+000000007FFF8
+func 4 ref 191 49
+000000007FFF8
+func 4 ref 254 49
+000000007FFF8
+func 4 ref 255 49
+0000000000000
+func 5 ref 0 49
+000000007FFF8
+func 5 ref 1 49
+FFFF80007FFF8
+func 5 ref 2 49
+FFFF80007FFF8
+func 5 ref 63 49
+FFFF80007FFF8
+func 5 ref 64 49
+FFFF80007FFF8
+func 5 ref 127 49
+FFFF8000FFFF8
+func 5 ref 128 49
+FFFF00007FFF8
+func 5 ref 129 49
+FFFF80007FFF8
+func 5 ref 191 49
+FFFF80007FFF8
+func 5 ref 254 49
+FFFF80007FFF8
+func 5 ref 255 49
+FFFF800000000
+func 6 ref 0 49
+FFFFFFFFFFFF8
+func 6 ref 1 49
+00007FFFFFFF8
+func 6 ref 2 49
+00007FFFFFFF8
+func 6 ref 63 49
+00007FFFFFFF8
+func 6 ref 64 49
+00007FFFFFFF8
+func 6 ref 127 49
+00007FFFFFFF8
+func 6 ref 128 49
+0000FFFFFFFF8
+func 6 ref 129 49
+00007FFFFFFF8
+func 6 ref 191 49
+00007FFFFFFF8
+func 6 ref 254 49
+00007FFFFFFF8
+func 6 ref 255 49
+00007FFFFFFF8
+func 7 ref 0 49
+FFFFFFFFFFFF8
+func 7 ref 1 49
+FFFFFFFFFFFF8
+func 7 ref 2 49
+FFFFFFFFFFFF8
+func 7 ref 63 49
+FFFFFFFFFFFF8
+func 7 ref 64 49
+FFFFFFFFFFFF8
+func 7 ref 127 49
+FFFFFFFFFFFF8
+func 7 ref 128 49
+FFFFFFFFFFFF8
+func 7 ref 129 49
+FFFFFFFFFFFF8
+func 7 ref 191 49
+FFFFFFFFFFFF8
+func 7 ref 254 49
+FFFFFFFFFFFF8
+func 7 ref 255 49
+FFFFFFFFFFFF8
+alpha written ref 0 49
+00(33)01(16)
+alpha written ref 1 49
+00(17)01(16)02(16)
+alpha written ref 2 49
+0001(16)02(16)03(16)
+alpha written ref 63 49
+3D3E(16)3F(16)40(16)
+alpha written ref 64 49
+3E3F(16)40(16)41(16)
+alpha written ref 127 49
+7D7E(16)7F(15)80(17)
+alpha written ref 128 49
+7E7F(15)80(17)81(16)
+alpha written ref 129 49
+80(17)81(16)82(16)
+alpha written ref 191 49
+BDBE(16)BF(16)C0(16)
+alpha written ref 254 49
+FCFD(16)FE(16)FF(16)
+alpha written ref 255 49
+FDFE(16)FF(32)
+product alpha >= 1: passed 64388, not as written 0
+product alpha == 1: passed 1442, not as written 0
+product alpha >= 64: passed 26514, not as written 0
+product alpha == 64: passed 353, not as written 0
+product alpha >= 128: passed 10103, not as written 0
+product alpha == 128: passed 185, not as written 0
+product alpha >= 200: passed 1718, not as written 0
+product alpha == 200: passed 61, not as written 0
+product alpha >= 254: passed 3, not as written 0
+product alpha == 254: passed 2, not as written 0
+product alpha >= 255: passed 1, not as written 0
+product alpha == 255: passed 1, not as written 0
+ms 301 bytes 4047

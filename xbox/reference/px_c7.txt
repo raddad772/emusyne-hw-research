@@ -1,0 +1,11 @@
+## section px_c7
+## console: kernel 1.0.5838.1, 2026-11-29 run of probe build 19; data lines
+one register: all, AB CD, AB sum, CD sum (AB 40, CD 80, sum C0) 4
+80808080 80808080 80808080 80808080
+gpu error 00100000 source 00000800 at 00001810 data 03000000
+gpu error detail: data high 00000000 class 00000097 status 10000001 400800 00000000 parameters FFFFFF00 55555555
+dot and blue to alpha, 11 cases 11
+FF302010 FF606060 60606060 10302010 55555555 10302010 FF606060 60606060
+FF606060 000E0E0E C0C0C0C0
+errors 1
+ms 6 bytes 427

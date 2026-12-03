@@ -1,0 +1,7 @@
+## section px_r2_32
+## console: kernel 1.0.5838.1, 2026-11-27 run of probe build 17; data lines
+8888 dither on, (100 + k/16)/255: red, 16 places a step 512
+64(144)65(256)66(112)
+8888 dither on, (100 + k/16)/255: alpha, 16 places a step 512
+64(144)65(256)66(112)
+ms 1 bytes 170

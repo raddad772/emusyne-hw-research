@@ -1,0 +1,4 @@
+## section r15_quads
+## console: kernel 1.0.5838.1, 2026-12-02 run of probe build 21; screen lines only (the data file then held none for it)
+| F quad, corner white: center 0:124 1:0 2:131 3:0
+| F quad strip, corner white: center 0:0 1:124 2:8 3:124

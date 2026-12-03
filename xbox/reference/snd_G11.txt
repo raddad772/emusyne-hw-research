@@ -1,0 +1,12 @@
+## section snd_G11
+## console: kernel 1.0.5838.1, 2026-11-27 run of probe build 17; data lines
+G11 WAIT once: X:12 1 frames 0 woken 0 P:40 44F400 X:1D 0 RST 3
+  : us 20980 xgs 1007 gp 0 over 0 ep 0 voice 0 fifo 0>0 ists 3 fectl 7900F secTl F
+G11 RESET once: X:12 2 frames 5B woken 0 P:40 44F400 X:1D 0 RST 3
+  : us 20990 xgs 1007 gp 32 over 0 ep 0 voice 0 fifo 0>0 ists 0 fectl 7900F secTl F
+G11 WAIT as the frame wait: X:12 1 frames 0 woken 0 P:40 44F400 X:1D 0 RST 3
+  : us 20990 xgs 1007 gp 0 over 0 ep 0 voice 0 fifo 0>0 ists 3 fectl 7900F secTl F
+G11 STOP once: X:12 2 frames 5C woken 0 P:40 44F400 X:1D 0 RST 3
+  : us 20990 xgs 1007 gp 32 over 0 ep 0 voice 0 fifo 0>0 ists 0 fectl 7900F secTl F
+frames: coming (step 0)
+G11 after: frames come

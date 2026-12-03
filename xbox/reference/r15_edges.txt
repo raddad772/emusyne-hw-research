@@ -1,0 +1,8 @@
+## section r15_edges
+## console: kernel 1.0.5838.1, 2026-12-02 run of probe build 21; screen lines only (the data file then held none for it)
+| -- A: the edge at .5 + k/256 of a pixel: it is covered --
+| A100 left to 15  right from 16  top to 15  bottom from 16
+| A400 left to 15  right from 16  top to 15  bottom from 16
+| A negative x -63.5 + d/64: -4:64 -2:64 -1:64 0:64 1:0 2:0 4:0
+| A 2 samples (last edge k/32 covering x0 x1): 1 17
+| A 4 samples (last edge k/32 covering x0 x1 y0 y1): 1 17 1 17

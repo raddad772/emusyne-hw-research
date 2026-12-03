@@ -1,0 +1,21 @@
+## section snd_EP
+## console: kernel 1.0.5838.1, 2026-11-27 run of probe build 17; data lines
+G8 the EP in reset: us 61025 xgs 2928 gp 91 over 0 ep 0 voice 0 fifo 0>0 ists 0 fectl 7130F secTl F
+EP X:10 0 P:0-3 050C08 000001 000000 000000
+G8 the EP keeping the protocol: us 100769 xgs 4835 gp 151 over 0 ep 19 voice 0 fifo 0>0 ists 0 fectl 7130F secTl F
+G8 gp:ep 401:45 409:46 417:47 425:48 433:49 441:50 449:51 457:52 465:53 473:54 481:55 489:56 497:57 505:58 513:59 521:60 529:61 537:62 545:63
+T EP nop15: instr 16 passes 100000 tsc 8805945 xgs 577 X:1D 0
+T EP nop31: instr 32 passes 100000 tsc 17610297 xgs 1153 X:1D 0
+T EP xy16: instr 17 passes 100000 tsc 9355831 xgs 612 X:1D 0
+T EP mac16: instr 17 passes 100000 tsc 9358987 xgs 612 X:1D 0
+T EP macxy16: instr 17 passes 100000 tsc 9355689 xgs 612 X:1D 0
+T EP xram16: instr 17 passes 100000 tsc 9356757 xgs 612 X:1D 0
+T EP yram16: instr 17 passes 100000 tsc 9356113 xgs 612 X:1D 0
+T EP xwrite16: instr 17 passes 100000 tsc 9356777 xgs 612 X:1D 0
+T EP pmove16: instr 17 passes 100000 tsc 53365143 xgs 3493 X:1D 0
+T EP jmp16: instr 17 passes 100000 tsc 26956145 xgs 1765 X:1D 0
+T EP movep-io16: instr 17 passes 100000 tsc 9356221 xgs 613 X:1D 0
+T EP rep16nop: instr 18 passes 100000 tsc 12104155 xgs 793 X:1D 0
+G8 the EP's loop done, no frames taken: us 40754 xgs 1956 gp 61 over 0 ep 0 voice 0 fifo 0>0 ists 0 fectl 7130F secTl F
+G8 the EP at RST 1: us 40987 xgs 1967 gp 61 over 0 ep 0 voice 0 fifo 0>0 ists 0 fectl 7130F secTl F
+G8 the EP at RST 0: us 40989 xgs 1967 gp 62 over 0 ep 0 voice 0 fifo 0>0 ists 0 fectl 7130F secTl F

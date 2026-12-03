@@ -1,0 +1,95 @@
+## section snd_G3
+## console: kernel 1.0.5838.1, 2026-11-27 run of probe build 17; data lines
+G3 empty: passes 2 tsc 3305
+G3 empty: passes 2 tsc 2327
+G3 empty: passes 2 tsc 2327
+G3 scratch15 out fmt2 1 words: passes 32 31 31 tsc 2467 2357 2375
+G3 scratch15 out fmt2 2 words: passes 32 32 31 tsc 2379 2395 2389
+G3 scratch15 out fmt2 4 words: passes 32 32 32 tsc 2383 2373 2367
+G3 scratch15 out fmt2 8 words: passes 33 33 33 tsc 2391 2373 2389
+G3 scratch15 out fmt2 16 words: passes 35 34 34 tsc 2377 2395 2383
+G3 scratch15 out fmt2 32 words: passes 42 41 42 tsc 2395 2383 2381
+G3 scratch15 out fmt2 64 words: passes 59 59 58 tsc 2377 2381 2385
+G3 scratch15 out fmt2 128 words: passes 121 120 121 tsc 4663 4681 4695
+G3 scratch15 out fmt2 256 words: passes 247 247 245 tsc 9401 9433 9587
+G3 scratch15 out fmt2 512 words: passes 499 499 498 tsc 14167 16581 16577
+G3 scratch15 out fmt2 1024 words: passes 998 997 998 tsc 28847 28845 28691
+G3 scratch15 in fmt2 1 words: passes 54 54 54 tsc 2397 2385 2373
+G3 scratch15 in fmt2 2 words: passes 54 54 54 tsc 2373 2377 2397
+G3 scratch15 in fmt2 4 words: passes 55 55 55 tsc 2373 2389 2389
+G3 scratch15 in fmt2 8 words: passes 57 57 57 tsc 2389 2383 2373
+G3 scratch15 in fmt2 16 words: passes 63 63 63 tsc 2377 2359 2389
+G3 scratch15 in fmt2 32 words: passes 68 68 68 tsc 2373 2383 2387
+G3 scratch15 in fmt2 64 words: passes 77 78 78 tsc 4767 4703 4745
+G3 scratch15 in fmt2 128 words: passes 148 147 153 tsc 4749 4725 5713
+G3 scratch15 in fmt2 256 words: passes 289 288 287 tsc 9281 9289 9283
+G3 scratch15 in fmt2 512 words: passes 573 572 571 tsc 16417 16363 16367
+G3 scratch15 in fmt2 1024 words: passes 1135 1135 1137 tsc 32611 32583 32577
+G3 scratch15 out fmt1 2 words: passes 31 32 31 tsc 2383 2387 2379
+G3 scratch15 out fmt1 4 words: passes 32 32 32 tsc 2383 2377 2429
+G3 scratch15 out fmt1 8 words: passes 32 32 32 tsc 2367 2391 2397
+G3 scratch15 out fmt1 16 words: passes 33 33 33 tsc 2385 2395 2377
+G3 scratch15 out fmt1 32 words: passes 34 35 34 tsc 2377 2377 2365
+G3 scratch15 out fmt1 64 words: passes 42 44 42 tsc 2373 2371 2395
+G3 scratch15 out fmt1 128 words: passes 59 59 59 tsc 2377 2395 2395
+G3 scratch15 out fmt1 256 words: passes 120 121 120 tsc 4655 4649 4671
+G3 scratch15 out fmt1 512 words: passes 246 246 246 tsc 9435 7147 9447
+G3 scratch15 out fmt1 1024 words: passes 497 498 499 tsc 14559 14277 16567
+G3 scratch15 in fmt1 2 words: passes 53 54 54 tsc 2377 2397 2377
+G3 scratch15 in fmt1 4 words: passes 54 54 54 tsc 2387 2389 2375
+G3 scratch15 in fmt1 8 words: passes 55 55 55 tsc 2461 2373 2383
+G3 scratch15 in fmt1 16 words: passes 57 57 58 tsc 2373 2395 2381
+G3 scratch15 in fmt1 32 words: passes 63 62 63 tsc 2395 2383 2373
+G3 scratch15 in fmt1 64 words: passes 68 68 68 tsc 2385 2367 2377
+G3 scratch15 in fmt1 128 words: passes 127 127 127 tsc 4641 4661 4645
+G3 scratch15 in fmt1 256 words: passes 246 248 245 tsc 9331 9437 9341
+G3 scratch15 in fmt1 512 words: passes 487 487 487 tsc 14233 14195 13997
+G3 scratch15 in fmt1 1024 words: passes 968 968 966 tsc 28161 28251 28089
+G3 scratch15 out fmt6 1 words: passes 31 32 31 tsc 2383 2387 2377
+G3 scratch15 out fmt6 2 words: passes 32 32 32 tsc 2377 2377 2379
+G3 scratch15 out fmt6 4 words: passes 32 32 32 tsc 2371 2387 2401
+G3 scratch15 out fmt6 8 words: passes 33 33 33 tsc 2377 2399 2383
+G3 scratch15 out fmt6 16 words: passes 34 34 34 tsc 2389 2377 2359
+G3 scratch15 out fmt6 32 words: passes 42 42 42 tsc 2377 2377 2371
+G3 scratch15 out fmt6 64 words: passes 58 59 59 tsc 2371 2397 2381
+G3 scratch15 out fmt6 128 words: passes 121 121 121 tsc 4691 4643 4647
+G3 scratch15 out fmt6 256 words: passes 245 247 245 tsc 9423 9587 9423
+G3 scratch15 out fmt6 512 words: passes 499 501 500 tsc 14563 16603 16565
+G3 scratch15 out fmt6 1024 words: passes 1000 999 1000 tsc 28717 28623 28705
+G3 scratch14 in fmt2 1 words: passes 56 56 55 tsc 2377 2385 2381
+G3 scratch14 in fmt2 2 words: passes 56 56 56 tsc 2383 2401 2399
+G3 scratch14 in fmt2 4 words: passes 57 57 57 tsc 2389 2327 2379
+G3 scratch14 in fmt2 8 words: passes 59 60 59 tsc 2373 2383 2395
+G3 scratch14 in fmt2 16 words: passes 64 64 65 tsc 2383 2389 2389
+G3 scratch14 in fmt2 32 words: passes 70 70 70 tsc 2393 2383 2367
+G3 scratch14 in fmt2 64 words: passes 80 83 80 tsc 4745 4833 4745
+G3 scratch14 in fmt2 128 words: passes 150 153 149 tsc 4793 4787 4725
+G3 scratch14 in fmt2 256 words: passes 289 291 289 tsc 9321 9263 9285
+G3 scratch14 in fmt2 512 words: passes 574 574 571 tsc 16425 16411 16511
+G3 scratch14 in fmt2 1024 words: passes 1139 1138 1137 tsc 32649 32657 32571
+G3 fifo0 out fmt1 2 words: passes 31 31 31 tsc 2371 2375 2377
+G3 fifo0 out fmt1 4 words: passes 31 31 31 tsc 2373 2389 2395
+G3 fifo0 out fmt1 8 words: passes 31 32 32 tsc 2383 2389 2373
+G3 fifo0 out fmt1 16 words: passes 32 33 33 tsc 2377 2373 2373
+G3 fifo0 out fmt1 32 words: passes 34 34 34 tsc 2361 2537 2395
+G3 fifo0 out fmt1 64 words: passes 41 41 42 tsc 2383 2393 2391
+G3 fifo0 out fmt1 128 words: passes 59 59 59 tsc 2389 2375 2379
+G3 fifo0 out fmt1 256 words: passes 125 125 121 tsc 4665 4663 4695
+G3 fifo0 out fmt1 512 words: passes 247 247 249 tsc 7245 9483 9443
+G3 fifo0 out fmt1 1024 words: passes 501 505 502 tsc 14277 14351 14251
+G3 fifo0 out fmt2 1 words: passes 31 31 31 tsc 2381 2377 2377
+G3 fifo0 out fmt2 2 words: passes 31 31 31 tsc 2377 2367 2389
+G3 fifo0 out fmt2 4 words: passes 32 32 34 tsc 2367 2389 2397
+G3 fifo0 out fmt2 8 words: passes 32 33 32 tsc 2383 2397 2387
+G3 fifo0 out fmt2 16 words: passes 34 34 34 tsc 2383 2371 2377
+G3 fifo0 out fmt2 32 words: passes 42 42 42 tsc 2359 2391 2405
+G3 fifo0 out fmt2 64 words: passes 59 59 58 tsc 2389 2395 2391
+G3 fifo0 out fmt2 128 words: passes 120 121 120 tsc 4685 4657 4669
+G3 fifo0 out fmt2 256 words: passes 246 250 246 tsc 9461 9541 9407
+G3 fifo0 out fmt2 512 words: passes 501 505 499 tsc 14265 16691 14399
+G3 fifo0 out fmt2 1024 words: passes 1001 1006 999 tsc 28727 28573 28387
+G3 2 nodes of 32 words out: passes 89 tsc 4671
+G3 4 nodes of 32 words out: passes 176 tsc 7057
+G3 8 nodes of 32 words out: passes 358 tsc 11705
+G3 16 nodes of 32 words out: passes 717 tsc 21897
+G3 64 words out across a page: passes 59 tsc 2599
