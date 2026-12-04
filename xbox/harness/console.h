@@ -23,11 +23,13 @@
 
 // ---------------------------------------------------------------- in-game reset
 // Holding both triggers with Back and Start on any pad returns to the dashboard, the APU quieted
-// first so the dashboard starts from a still chip: AC97 output paused, the sample counter off, the
+// first so the dashboard starts from a still chip: AC97 output paused (if started), the sample counter off, the
 // DSPs held in reset and the front end halted.
 static volatile int igr_requested;
 static volatile int pad_a, pad_b; // A and B held: page forward and back
 static int usb_ready;
+static int ac97_started; // main.c starts AC97 only when the mix needs it; nxdk's XAudioPause before XAudioInit
+                         // writes through a null pointer
 static void pad_report(UTR_T *utr)
 {
     if (utr->status < 0 || utr->xfer_len < sizeof(xid_gamepad_in)) return;
@@ -38,7 +40,7 @@ static void pad_report(UTR_T *utr)
 }
 static void return_to_dashboard(void)
 {
-    XAudioPause();
+    if (ac97_started) XAudioPause();
     volatile uint32_t *const regs = (volatile uint32_t *)0xFE800000u;
     regs[0x2000 / 4] &= ~0x18u;               // sample counter off
     regs[0x3fffc / 4] = 0;                    // GP in reset

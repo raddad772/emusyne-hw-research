@@ -1,0 +1,20 @@
+## section pts_size
+## console: development kit, kernel 1.0.4627.32769 (debug kernel), 2026-12-04 run of probe build 28; data lines
+point, SET_POINT_SIZE 8, oPts 4: 4 across from 319, 4 down from 238, 16 pixels
+point, SET_POINT_SIZE 8, oPts 32: 32 across from 305, 32 down from 224, 1024 pixels
+point, SET_POINT_SIZE 8, oPts 63: 63 across from 289, 63 down from 209, 3969 pixels
+point, SET_POINT_SIZE 8, oPts 64: 63 across from 289, 63 down from 209, 3969 pixels
+point, SET_POINT_SIZE 8, oPts 100: 63 across from 289, 63 down from 209, 3969 pixels
+point, SET_POINT_SIZE 8, oPts 300: 63 across from 289, 63 down from 209, 3969 pixels
+point, SET_POINT_SIZE 1, oPts 4: 4 across from 319, 4 down from 238, 16 pixels
+point, SET_POINT_SIZE 1, oPts 32: 32 across from 305, 32 down from 224, 1024 pixels
+point, SET_POINT_SIZE 1, oPts 63: 63 across from 289, 63 down from 209, 3969 pixels
+point, SET_POINT_SIZE 1, oPts 64: 63 across from 289, 63 down from 209, 3969 pixels
+point, SET_POINT_SIZE 1, oPts 100: 63 across from 289, 63 down from 209, 3969 pixels
+point, SET_POINT_SIZE 1, oPts 300: 63 across from 289, 63 down from 209, 3969 pixels
+point, SET_POINT_SIZE 64, oPts 4: 4 across from 319, 4 down from 238, 16 pixels
+point, SET_POINT_SIZE 64, oPts 32: 32 across from 305, 32 down from 224, 1024 pixels
+point, SET_POINT_SIZE 64, oPts 63: 63 across from 289, 63 down from 209, 3969 pixels
+point, SET_POINT_SIZE 64, oPts 64: 63 across from 289, 63 down from 209, 3969 pixels
+point, SET_POINT_SIZE 64, oPts 100: 63 across from 289, 63 down from 209, 3969 pixels
+point, SET_POINT_SIZE 64, oPts 300: 63 across from 289, 63 down from 209, 3969 pixels

@@ -1,0 +1,11 @@
+## section bl_x8
+## console: kernel 1.0.5838.1, 2026-12-03 run of probe build 25; screen lines only (the data file then held none for it)
+| -- bl_x8: 40h gray over 80h gray, src x srcA + dst x f --
+| format 4 byte 00 dstA: 00C0C0C0 (outside 00808080)
+| format 4 byte 00 1-dstA: 00404040 (outside 00808080)
+| format 4 byte FF dstA: 00C0C0C0 (outside FF808080)
+| format 4 byte FF 1-dstA: 00404040 (outside FF808080)
+| format 8 byte 00 dstA: FF404040 (outside 00808080)
+| format 8 byte 00 1-dstA: FFC0C0C0 (outside 00808080)
+| format 8 byte FF dstA: FFC0C0C0 (outside FF808080)
+| format 8 byte FF 1-dstA: FF404040 (outside FF808080)

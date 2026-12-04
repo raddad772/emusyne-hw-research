@@ -26,6 +26,7 @@
 #include "tests/raster/depth_range.h"
 #include "tests/pixel/pixel.h"
 #include "tests/textures/textures.h"
+#include "tests/vertex/transform_constants.h" // after textures.h: xf_context draws with its tx_* helpers
 #endif
 #ifndef PROBE_NO_SYSTEM
 #include "tests/system/system.h"
@@ -108,8 +109,8 @@ static void video_set(void)
 }
 
 #ifndef PROBE_NO_SOUND
-// The APU brought up the way DirectSound does it, the probe's own GP program running, AC97 playing silence; then the
-// sound sections (tests/sound/sound.h).
+// The APU brought up the way DirectSound does it, the probe's own GP program running, AC97 playing silence only if no
+// mix is heard without it; then the sound sections (tests/sound/sound.h).
 static void sound_tests(void)
 {
     uint32_t pci_before = pci_command(0), pci_after = pci_command(1);
@@ -133,27 +134,51 @@ static void sound_tests(void)
     wr(0x2000, (rd(0x2000) & ~0x10u) | 0x08); // sample counter: mode 1, as the kernel (after the GP)
     uint32_t count_mode1 = xgscnt_delta();
     fifo_moves("counter on");
-    live("AC97 start");
-    XAudioInit(16, 2, silence_callback, NULL);
-    const int nxdk_rings = ac97_rings_contiguous();
-    if (nxdk_rings) {
-        XAudioProvideSamples(silence, 4096, 0);
-        XAudioProvideSamples(silence, 4096, 0);
-    } else ac97_own_rings();
-    XAudioPlay();
-    Sleep(50);
-    uint32_t count_ac97 = xgscnt_delta();
-    fifo_moves("AC97 on");
-    out("XGSCNT/100ms: mode1 %u, with AC97 %u (4800 = 48k)", (unsigned)count_mode1, (unsigned)count_ac97);
-    out("AC97 rings: %s", nxdk_rings ? "nxdk's" : "the probe's (nxdk's cross a page)");
-    out("FECTL %08X SECTL %08X FEfree %X", (unsigned)rd(0x1100), (unsigned)rd(0x2000), (unsigned)rd(0x20010));
-    // Does the voice processor mix with the GP program running? Then with DirectSound's interrupt enables too (AFBh;
-    // nothing is connected to the APU's interrupt, so the CPU never takes it).
+    // The sections read the voice processor's mix, not AC97's output. On a development kit (a debug kernel: the
+    // version's QFE has bit 15 set) the sample counter ran 4845 per 100 ms on the APU's own clock but 247 once AC97
+    // output started, so no frame was mixed. There the mix is looked for on the APU's own clock first, and AC97 starts
+    // only if none is heard. A retail kernel starts AC97 first, as every sound reference measured on one was.
     show_dumps = 0;
     group();
     dsound_style = 1;
     const char *heard_by = 0;
-    if (baseline("K") != 0) heard_by = own_running ? "the probe's GP program" : "a GP not seen running";
+    out("XGSCNT/100ms on the APU's own clock: %u (4800 = 48k)", (unsigned)count_mode1);
+    if ((XboxKrnlVersion.Qfe & 0x8000) && baseline("K0") != 0)
+        heard_by = own_running ? "the probe's GP program, AC97 off" : "a GP not seen running, AC97 off";
+    if (!heard_by) {
+        live("AC97 start");
+        XAudioInit(16, 2, silence_callback, NULL);
+        ac97_started = 1;
+        const int nxdk_rings = ac97_rings_contiguous();
+        if (nxdk_rings) {
+            XAudioProvideSamples(silence, 4096, 0);
+            XAudioProvideSamples(silence, 4096, 0);
+        } else ac97_own_rings();
+        XAudioPlay();
+        Sleep(50);
+        uint32_t count_ac97 = xgscnt_delta();
+        fifo_moves("AC97 on");
+        out("XGSCNT/100ms: mode1 %u, with AC97 %u (4800 = 48k)", (unsigned)count_mode1, (unsigned)count_ac97);
+        out("AC97 rings: %s", nxdk_rings ? "nxdk's" : "the probe's (nxdk's cross a page)");
+        // A slow counter with AC97 running: AC97 output paused, then the counter's mode set again.
+        if (count_ac97 < 4000) {
+            XAudioPause();
+            Sleep(10);
+            const uint32_t paused = xgscnt_delta();
+            uint32_t again = paused;
+            if (paused < 4000) {
+                wr(0x2000, rd(0x2000) & ~0x18u);
+                wr(0x2000, (rd(0x2000) & ~0x10u) | 0x08);
+                again = xgscnt_delta();
+            }
+            out("XGSCNT/100ms: AC97 paused %u, counter mode set again %u", (unsigned)paused, (unsigned)again);
+        }
+    }
+    out("FECTL %08X SECTL %08X FEfree %X", (unsigned)rd(0x1100), (unsigned)rd(0x2000), (unsigned)rd(0x20010));
+    // Does the voice processor mix with the GP program running? Then with DirectSound's interrupt enables too (AFBh;
+    // nothing is connected to the APU's interrupt, so the CPU never takes it).
+    group();
+    if (!heard_by && baseline("K") != 0) heard_by = own_running ? "the probe's GP program" : "a GP not seen running";
     if (!heard_by) {
         group();
         wr(0x1004, 0xafb);
@@ -163,6 +188,7 @@ static void sound_tests(void)
     group();
     out("GP program running: %s", own_running ? "the probe's" : "none");
     out("mix heard with: %s", heard_by ? heard_by : "nothing");
+    snd_voice_off(heard_by != 0);
     sound_sections();
     out("FE timeouts %d  FECTL %08X  voices used 2D %d 3D %d", fe_timeouts, (unsigned)rd(0x1100), next_2d - 64, next_3d);
 }
@@ -258,6 +284,10 @@ int main(void)
         off_ends();
         off_title2();
         r15_tests();             // r15_edges r15_depths r15_w r15_textures r15_quads
+        // Last, so every section above keeps the state it was measured in.
+        tx_late_tests();         // tx_csc tx_lodbias tx_edge tx_edge_sw pts_size
+        xf_tests();              // xf_context
+        bl_x8();
     }
 #endif
     (void)graphics;

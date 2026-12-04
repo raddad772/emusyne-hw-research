@@ -23,7 +23,10 @@ Sections run in this order (names as they appear in the output and in `reference
 | Current values | imm_diffuse, imm_shadow, imm_fetch | tests/vertex/current_values.h |
 | Polygon offset, clip range | off_cal, off_ends, off_title2 | tests/raster/depth_range.h |
 | Rasterizer | r15_edges, r15_depths, r15_w, r15_textures, r15_quads | tests/raster/rasterizer.h |
-| Sound (APU DSPs) | snd_* | tests/sound/sound.h |
+| Textures, later | tx_csc, tx_lodbias, tx_edge, tx_edge_sw, pts_size | tests/textures/textures.h |
+| Transform constants | xf_context | tests/vertex/transform_constants.h |
+| Blending | bl_x8 | tests/pixel/pixel.h |
+| Sound (APU DSPs) | snd_voice_off, then snd_* | tests/sound/sound.h |
 
 Each test file starts with a comment on what its sections measure and how to read their lines. A whole run takes
 about five minutes on a console.
@@ -74,7 +77,12 @@ A difference is not always the emulator's: timing sections (clock counts, `sy_*`
 console too, and a few tables depend on state left by the sections before them.
 
 ## The reference
-`reference/NAME.txt` is the console's output for section NAME, with two header lines saying which run it came from.
-Every section was measured on the same console (kernel 1.0.5838.1, HDTV pack, a 1.2/1.3-class board), in runs of the
-probe builds this suite was made from. One console is one console: a rule here may differ on another board revision.
-Results from other consoles are welcome.
+`reference/NAME.txt` is the console's output for section NAME, with two header lines saying which run and which machine
+it came from. Most sections were measured on one retail console (kernel 1.0.5838.1, HDTV pack, a 1.2/1.3-class
+board); `pts_size`, `xf_context`, `tx_edge_sw` and `snd_voice_off` on a development kit (debug kernel
+1.0.4627.32769, HDTV pack). All of it comes from runs of the probe builds this suite was made from. One machine is
+one machine: a rule here may differ on another board revision. Results from other consoles are welcome.
+
+On a debug kernel the sound start-up looks for the voice mix before it starts AC97 output, because on the development
+kit starting AC97 slowed the APU's sample counter to about a twentieth and nothing was mixed; a retail kernel starts
+AC97 first, as when its references were measured.

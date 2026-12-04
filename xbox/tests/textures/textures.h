@@ -3,7 +3,8 @@
 // texture coordinates (or colors) are constant or move by known amounts into raster_color and writes the pixels read
 // back. tx_tests() runs, in order: tx_lod_b, tx_aniso, tx_dxt, tx_kernel, tx_shadow, tx_bump, tx_none, tx_spec,
 // tx_fog, tx_twoside, tx_vsinit, tx_current, tx_yuv, tx_formats, tx_wrap, tx_key, tx_volume, tx_coords, tx_cube,
-// tx_dot, tx_lights, tx_points, tx_palette, tx_spec2, tx_dxt_dither, tx_bump_entries, tx_wrap_v.
+// tx_dot, tx_lights, tx_points, tx_palette, tx_spec2, tx_dxt_dither, tx_bump_entries, tx_wrap_v. tx_late_tests() runs
+// tx_csc, tx_lodbias, tx_edge, tx_edge_sw and pts_size after every other graphics section.
 //
 // Each section's lines are between "#### NAME" and "#### end NAME" in probe-data.txt. Common layouts:
 //   "LABEL n" then hex bytes without spaces, 96 bytes a line (tx_hex): n is the byte count. The label says which
@@ -24,6 +25,9 @@
 //   the texture, filter and bias) of 96 pairs at (32+k)/64 texels a pixel on red stripes (odd texel columns red,
 //   levels >= 1 green) sampled a quarter texel past an edge: red 0 = nearest, about 40h = bilinear, green 255 = a
 //   lower level. "min 3|4 scale 1+k/32": 224 pairs at 1 + k/32 texels a pixel, the level MIN 3 and 4 pick (green/16).
+// tx_lodbias: the LOD bias. "bias B (BBBB)" and "lodbias_c01 02043C01": 33 red green pairs on "mips", trilinear
+//   (FILTER 02062000h | bias; the second the whole word 02043C01h), at 2^(k/4) texels a pixel (LOD k/4, k = 0..32):
+//   green/16 is the level read. Bias 0, -1 .. -5 (0000, 1F01h .. 1B01h, 1/256 signed).
 // tx_aniso: anisotropy, CONTROL0 bits 5:4 = N. "level axis A aniso N" (A u, v or 45): 61 red green pairs on "mips",
 //   2 texels a pixel across the axis and 2 (1 + k/4) along it. "taps axis A aniso N ratio R": 129 bytes, red (u) or
 //   green (v) where one lit column (row) of a 64x64 texture is sampled (k-64)/8 texel from it, R texels a pixel
@@ -103,6 +107,10 @@
 //   vN": at the start. "FORM": the attribute set to (11, 12, 13, 14), then given by that method with 1 2 3 4 (floats),
 //   3 -2 -32768 32767 (shorts) or bytes 40 01 FF 80. Then forms given in part, "array KIND drawn (4 vertices)" / "...
 //   off after it" (v8 from an array, then the array off), and v8 given before, between and after immediate vertices.
+// tx_csc: COLOR_SPACE_CONVERT (CONTROL0 bit 28) and the combiners. A 256x16 YUY2 texture (rows: 0 a Y ramp, 1 Cb, 2
+//   Cr, 3 four colors 64 texels each, 4-7 random, tx_rng seed 6C8E9CF5h) drawn 1:1 under cases pass, half, title,
+//   title d1 (see the section), convert 1 then 0: "CASE convert C row R: RGB of N" (N 256 for row 3, else 64). If
+//   the conversion is at the fetch, half is the picture darker; if it is after the combiners, half turns green-dark.
 // tx_yuv: YUY2 and UYVY (the same 256x16 bytes read both ways), CONTROL0 bit 28 (convert) on and off. Rows: 0 a Y
 //   ramp, 1 U, 2 V, 3 Y 16 with U = V ramping, 4-11 random (tx_rng seed 6C8E9CF5), 12-15 chroma steps. "FMT convert C
 //   row R: RGB of N": row R drawn 1:1 (rows 0-5 for YUY2 converted, else row 0; 256 pixels converted, 64 not); "FMT
@@ -113,6 +121,10 @@
 //   "FMT above zero|below zero: ARGB of N": bump formats with FILTER sign bits as named, shown plain and negated in
 //   the combiner; N 256 (all), 64 (R6G5B5) or 68 (n = 0, 4 .. 252, then 255, 127, 129, 1). "bilinear plain|signed[
 //   below zero]: ARGB of 65": between alternating texels 00407F81 and FFC1817F at u = 10.5 + k/64 texels.
+// tx_edge, tx_edge_sw: the nearest filter on exact texel edges. "[sw ]CASE: texel red by x" (or "by y"): one red
+//   byte a pixel (the texel picked), cases centers, edges, 2/5 across a 256-texel row and edges v down a column; "sw
+//   2d edges: texel u<<4|v by pixel": 256 bytes over a 16x16 swizzled texture. tx_edge is a linear texture (texel
+//   coordinates), tx_edge_sw a swizzled one (normalized). The screen lines count pixels at floor(u), one below, other.
 // tx_wrap, tx_wrap_v: address modes 1-5 (wrap, mirror, clamp to edge, border with color 40FF8020, OpenGL clamp) on an
 //   8x8 texture, texel (x, y) = alpha FF, red 16 + 32x, green 16 + 32y. tx_wrap: "swizzled|linear mode M
 //   nearest|bilinear u = -12 + k/4": 130 alpha red pairs at v = 4.5 texels (linear: modes 3-5); "mode M fine u = -1 +
@@ -152,6 +164,9 @@
 // tx_points: "point case C: A across from X, D down from Y, N pixels": one fixed-pipeline point at (200.5, 200.5) with
 //   cases[C]'s point parameters (0A30h) and eye distance: pixels lit along row 200 from x = X, down column 200 from
 //   y = Y, and in all.
+// pts_size: "point, SET_POINT_SIZE S, oPts P: A across from X, D down from Y, N pixels": one point at (320.5, 240.5)
+//   from a program writing oPts = P (4 32 63 64 100 300), SET_POINT_SIZE S (8 1 64, eighths of a pixel): pixels lit
+//   along row 240 from x = X, down column 320 from y = Y, and in all.
 // tx_palette: a 256x1 palette-index texture of index n, entry n = (A n, R n, G 255 - n, B n ^ 55h). "palette length
 //   code L: alpha red of 256": under SET_TEXTURE_PALETTE length code 0-3 (256, 128, 64, 32 entries), what past the
 //   end reads. "bilinear 16.5 and 100.5 + k/16: ARGB of 34": words, filtered between indices.
@@ -655,6 +670,54 @@ static void tx_lod_b(void)
     }
     out("level of detail, derivatives: written");
     tx_end("tx_lod_b");
+}
+
+// ---------------------------------------------------------------- tx_lodbias: the LOD bias as Direct3D writes it
+// SET_TEXTURE_FILTER bits 12:0 are the LOD bias, signed, in 1/256. Direct3D writes 02063B01 for a trilinear filter
+// with a bias of -5.0 (1B01h = -1279/256) and 02063C01 for -4.0; 02043C01 is the same bias under minify filter 4.
+// Each bias gets one row of 33 cells over "mips", the texel footprint running from 1 to 256 texels a pixel (LOD 0 to
+// 8 in quarter steps): the green of a cell's read pixel is 16 x the level sampled.
+static const uint32_t lb_biases[] = {0x0000, 0x1f01, 0x1e01, 0x1d01, 0x1c01, 0x1b01};
+static const char *const lb_names[] = {"0", "-1", "-2", "-3", "-4", "-5"};
+#define LB_CELLS 33 // LOD k/4, k = 0..32
+static void lb_row(const char *label, uint32_t filter)
+{
+    const double t = 1.0 / 128;
+    tx_bind_mips(filter, TX_ON);
+    for (unsigned k = 0; k < LB_CELLS; k++) {
+        const double scale = pow(2.0, k / 4.0);
+        tx_jac(k, scale, 0, 0, scale, 64, 64, t, t);
+    }
+    tx_draw();
+    tx_jac_dump(label, LB_CELLS);
+    // The screen line: the level (green / 16) at LOD 0, 2, 4, 5, 6 and 7.
+    static const unsigned at[] = {0, 8, 16, 20, 24, 28};
+    char text[96];
+    unsigned used = (unsigned)snprintf(text, sizeof text, "%s:", label);
+    for (unsigned i = 0; i < sizeof at / sizeof *at; i++) {
+        const uint32_t c = tx_jac_px(at[i]);
+        used += (unsigned)snprintf(text + used, sizeof text - used, " %u.%02u", (unsigned)((c >> 8) & 0xff) / 16,
+                                   (unsigned)((c >> 8) & 0xff) % 16 * 100 / 16);
+    }
+    out("%s", text);
+    tx_clear();
+    poll_pads();
+}
+static void tx_lodbias(void)
+{
+    if (!tx_begin("tx_lodbias")) return;
+    tx_mips_p = 0; // a fresh copy: the pool may have wrapped over the one the earlier sections made
+    tx_mips();
+    tx_stages(1, 0, 0, 0);
+    out("LOD bias: level read at LOD 0 2 4 5 6 7");
+    for (unsigned b = 0; b < sizeof lb_biases / sizeof *lb_biases; b++) {
+        char label[48];
+        snprintf(label, sizeof label, "bias %s (%04X)", lb_names[b], (unsigned)lb_biases[b]);
+        lb_row(label, TX_TRILINEAR | lb_biases[b]);
+    }
+    lb_row("lodbias_c01 02043C01", 0x02043c01u);
+    tx_bind_mips(TX_TRILINEAR, TX_ON);
+    tx_end("tx_lodbias");
 }
 
 // ---------------------------------------------------------------- tx_aniso: anisotropy
@@ -1932,6 +1995,95 @@ static void tx_yuv(void)
     tx_end("tx_yuv");
 }
 
+// ---------------------------------------------------------------- tx_csc: where COLOR_SPACE_CONVERT turns YUV into RGB
+// A YUY2 texture under CONTROL0 10100001h (COLOR_SPACE_CONVERT 1) with combiners that change the color first: if the
+// conversion happens at the fetch, the combiners see RGB; if it happens after the combiners, they see Y, Cb and Cr.
+// The cases (each with COLOR_SPACE_CONVERT 1, then 0): pass (final = t0), half (r0 = t0 x 0.5, final = r0), and
+// five stages that scale green and blue around one half by the diffuse color (the combiner words a game writes to
+// adjust its movies' chroma, register values only) under diffuse (1, .8, .647) ("title") and (1, 1, 1) ("title d1").
+typedef struct { const char *name; int kind; float d[3]; } csc_case_t;
+static const csc_case_t csc_cases[] = {
+    {"pass", 0, {1, 1, 1}}, {"half", 1, {1, 1, 1}}, {"title", 2, {1, 0.8f, 0.647059f}}, {"title d1", 2, {1, 1, 1}},
+};
+static void csc_combiners(int kind)
+{
+    if (kind == 0) { tx_show(8); return; }
+    uint32_t *p = pb_begin();
+    if (kind == 1) {
+        p = pb_push1(p, 0x0a60, 0x80808080);                    // factor 0, stage 0
+        p = pb_push1(p, 0x0ac0, 0x08010000);                    // color: A = t0, B = c0
+        p = pb_push1(p, 0x1e40, 0x00000c00);                    // AB -> r0
+        p = pb_push1(p, 0x0260, 0);
+        p = pb_push1(p, 0x0aa0, 0);
+        p = pb_push1(p, 0x1e60, 1);
+        pb_end(p);
+        p = pb_begin();
+        p = pb_push2(p, NV097_SET_COMBINER_SPECULAR_FOG_CW0, 0x0c, 0x1c00); // final = r0
+        pb_end(p);
+        return;
+    }
+    static const uint32_t icw[5] = {0x08042042, 0x48042042, 0xcda020a0, 0xccc1cd21, 0x0c310111};
+    static const uint32_t ocw[5] = {0x00000c00, 0x00000d00, 0x00000d00, 0x00000c00, 0x00000c00};
+    static const uint32_t factor0[5] = {0, 0, 0, 0x00ff0000, 0x00007f7f};
+    for (int s = 0; s < 5; s++) {
+        p = pb_push1(p, 0x0ac0 + s * 4, icw[s]);
+        p = pb_push1(p, 0x1e40 + s * 4, ocw[s]);
+        p = pb_push1(p, 0x0a60 + s * 4, factor0[s]);
+        p = pb_push1(p, 0x0260 + s * 4, s == 0 ? 0x18140000u : 0); // alpha: t0.a x v0.a
+        p = pb_push1(p, 0x0aa0 + s * 4, s == 0 ? 0xc0u : 0);
+    }
+    p = pb_push1(p, 0x0a80, 0x007f7f7f); // factor 1, the same for every stage
+    p = pb_push1(p, 0x1e60, 0x00001105);
+    p = pb_push2(p, NV097_SET_COMBINER_SPECULAR_FOG_CW0, 0x130c0300, 0x00001c80);
+    pb_end(p);
+}
+static void tx_csc(void)
+{
+    if (!tx_begin("tx_csc")) return;
+    uint32_t offset;
+    uint8_t *at = tx_alloc(512 * 16, &offset);
+    tx_seed = 0x6c8e9cf5u;
+    // Rows: 0 Y ramp, 1 Cb ramp, 2 Cr ramp, 3 four colors (near black, white, a blue, a red), 4-7 random.
+    static const uint8_t movie[4][3] = {{19, 128, 128}, {235, 128, 128}, {110, 200, 110}, {81, 90, 240}};
+    for (int y = 0; y < 16; y++)
+        for (int x = 0; x < 128; x++) {
+            uint8_t *b = at + y * 512 + x * 4; // Y0 U Y1 V
+            const uint32_t r = tx_rng();
+            if (y == 0) { b[0] = (uint8_t)(x * 2); b[1] = 128; b[2] = (uint8_t)(x * 2 + 1); b[3] = 128; }
+            else if (y == 1) { b[0] = 128; b[1] = (uint8_t)(x * 2); b[2] = 128; b[3] = 128; }
+            else if (y == 2) { b[0] = 128; b[1] = 128; b[2] = 128; b[3] = (uint8_t)(x * 2); }
+            else if (y == 3) { const uint8_t *m = movie[x / 32]; b[0] = b[2] = m[0]; b[1] = m[1]; b[3] = m[2]; }
+            else { b[0] = (uint8_t)r; b[1] = (uint8_t)(r >> 8); b[2] = (uint8_t)(r >> 16); b[3] = (uint8_t)(r >> 24); }
+        }
+    tx_stages(1, 0, 0, 0);
+    tx_bind(0, offset, tx_format(0x24, 1, 0, 0), 0x00030303, TX_ON, 512, TX_NEAREST, 256 << 16 | 16);
+    for (unsigned c = 0; c < sizeof csc_cases / sizeof *csc_cases; c++)
+        for (int convert = 1; convert >= 0; convert--) {
+            tx_put1(NV097_SET_CONTROL0, convert ? 0x10100001 : 0x00100001);
+            csc_combiners(csc_cases[c].kind);
+            tx_clear();
+            for (int k = 0; k < 4; k++) {
+                const int right = k == 1 || k == 2, down = k >= 2;
+                tx_vertex_t *v = tx_corner(right * 256, down * 16);
+                v->d0[0] = csc_cases[c].d[0]; v->d0[1] = csc_cases[c].d[1]; v->d0[2] = csc_cases[c].d[2]; v->d0[3] = 1;
+                tx_tex(v, 0, right * 256, down * 16, 0, 1);
+            }
+            tx_draw();
+            char label[80];
+            for (int y = 0; y < 8; y++) {
+                snprintf(label, sizeof label, "%s convert %d row %d: RGB of %d", csc_cases[c].name, convert, y, y == 3 ? 256 : 64);
+                tx_rgb_row(label, y, 0, y == 3 ? 256 : 64);
+            }
+            // The four colors in the screen lines: texel 16 of each quarter of row 3.
+            out("%-8s csc %d: %06X %06X %06X %06X", csc_cases[c].name, convert, (unsigned)(tx_px(16, 3) & 0xffffff),
+                (unsigned)(tx_px(80, 3) & 0xffffff), (unsigned)(tx_px(144, 3) & 0xffffff), (unsigned)(tx_px(208, 3) & 0xffffff));
+        }
+    tx_put1(NV097_SET_CONTROL0, 0x00100001);
+    tx_show(8);
+    out("CSC: written");
+    tx_end("tx_csc");
+}
+
 // ---------------------------------------------------------------- tx_formats: what each format's texels read as
 typedef struct { const char *name; uint32_t color, bytes, sign; int whole; } tx_bump_format_t;
 static const tx_bump_format_t tx_bump_formats[] = {
@@ -2585,6 +2737,52 @@ static void tx_points(void)
     tx_end("tx_points");
 }
 
+// ---------------------------------------------------------------- pts_size: point sizes a vertex program writes
+// A program's oPts against tx_points' fixed-function limit (sizes there stop at 63 pixels across): one point at
+// (320.5, 240.5) whose program writes oPts = 4, 32, 63, 64, 100, 300, under SET_POINT_SIZE (043Ch, in eighths of a
+// pixel) 8, 1 and 64, the methods Direct3D sends for point sprites.
+static void pts_size(void)
+{
+    if (!tx_begin("pts_size")) return;
+    tx_setup();
+    tx_stages(0, 0, 0, 0);
+    tx_show(4);
+    static vprog_t q;
+    q.n = 0;
+    vs_emit(&q, MAC_MOV, 0, src(MUX_V, 0, SWZ_XYZW), NONE, NONE, 0, 0, 0, 0, 1, 0, 15, 0, 0);
+    vs_emit(&q, MAC_MOV, 0, src(MUX_V, 5, SWZ_XYZW), NONE, NONE, 0, 0, 0, 0, 1, 6, 15, 0, 0);
+    vs_emit(&q, MAC_MOV, 0, src(MUX_V, 3, SWZ_XYZW), NONE, NONE, 0, 0, 0, 0, 1, 3, 15, 0, 1);
+    upload_program(q.words, q.n);
+    static const unsigned sizes[] = {4, 32, 63, 64, 100, 300};
+    static const uint32_t set_sizes[] = {8, 1, 64};
+    for (unsigned s = 0; s < sizeof set_sizes / sizeof set_sizes[0]; s++)
+        for (unsigned k = 0; k < sizeof sizes / sizeof sizes[0]; k++) {
+            uint32_t *w = pb_begin();
+            w = pb_push1(w, NV097_SET_POINT_PARAMS_ENABLE, 1);
+            w = pb_push1(w, 0x043c, set_sizes[s]); // SET_POINT_SIZE
+            pb_end(w);
+            tx_clear();
+            tx_vertex_t *v = tx_corner(320.5, 240.5);
+            v->fog[0] = v->fog[1] = v->fog[2] = v->fog[3] = (float)sizes[k];
+            tx_draw_range(0, 1, 1); // a point
+            tx_idle();
+            tx_n = 0;
+            unsigned across = 0, down = 0, all = 0;
+            int left = -1, top = -1;
+            for (int at = 0; at < 480; at++) {
+                if (tx_px(80 + at, 240)) { if (left < 0) left = 80 + at; across++; }
+                if (tx_px(320, at)) { if (top < 0) top = at; down++; }
+            }
+            for (int y = 60; y < 420; y++) for (int x = 140; x < 500; x++) all += tx_px(x, y) != 0;
+            data("point, SET_POINT_SIZE %u, oPts %u: %u across from %d, %u down from %d, %u pixels\r\n",
+                 (unsigned)set_sizes[s], sizes[k], across, left, down, top, all);
+        }
+    tx_put1(NV097_SET_POINT_PARAMS_ENABLE, 0);
+    tx_put1(0x043c, 8);
+    out("program point sizes: written");
+    tx_end("pts_size");
+}
+
 // ---------------------------------------------------------------- tx_palette: past a palette's end, filtered indices
 static void tx_palette(void)
 {
@@ -2877,6 +3075,171 @@ static void tx_v21_tests(void) // after tx_tests_first, which allocates this fil
     gpu_unmask();
 }
 
+
+// ---------------------------------------------------------------- tx_edge, tx_edge_sw: texel edges under the nearest filter
+// Which texel the nearest filter picks where a pixel's coordinate lands exactly on the edge between two texels. A
+// float interpolation that lands a hair either side of the edge picks different texels for neighboring pixels.
+// tx_edge: a 256x1 linear A8R8G8B8 texture, texel i's red = i (green 255 - i, blue 40h), nearest, clamped; quads 4
+// pixels tall, the row read is the second:
+//   centers   u = x + 1/2 at pixel x's center (no edge: texel x)
+//   edges     u = x at pixel x's center (every pixel on an edge)
+//   2/5       u = 2/5 (x + 1/2): every fifth pixel on an edge (x = 2, 7, 12, ...)
+//   edges v   the same as edges, on a 1x256 texture read down a column
+// tx_edge_sw: the same reads on swizzled textures (normalized coordinates, the sampler's other path), A8R8G8B8 06h,
+// nearest, clamped; "sw centers / edges / 2/5" a 256x1 texture, "sw edges v" a 1x256 one, and "sw 2d edges" a
+// 16x16 texture (texel (x, y)'s red = 16x, green = 16y) where every pixel is on an edge in u and in v.
+static void tx_edge(void)
+{
+    if (!tx_begin("tx_edge")) return;
+    uint32_t across_p, down_p;
+    uint32_t *across = (uint32_t *)tx_alloc(256 * 4, &across_p), *down = (uint32_t *)tx_alloc(256 * 64, &down_p);
+    for (uint32_t i = 0; i < 256; i++) {
+        across[i] = 0xff000040u | i << 16 | (255 - i) << 8;
+        down[i * 16] = across[i]; // pitch 64 bytes
+    }
+    __asm__ __volatile__("sfence");
+    tx_stages(1, 0, 0, 0);
+    tx_bind(0, across_p, tx_format(0x12, 1, 0, 0), 0x00030303, TX_ON, 1024, TX_NEAREST, 256 << 16 | 1);
+    static const struct { const char *name; double x1, u0, u1; } cases[] = {
+        {"centers", 256, 0, 256}, {"edges", 256, -0.5, 255.5}, {"2/5", 640, 0, 256},
+    };
+    for (int c = 0; c < 3; c++) {
+        for (int k = 0; k < 4; k++) {
+            const int right = k == 1 || k == 2, below = k >= 2;
+            tx_tex(tx_corner(right ? cases[c].x1 : 0, below * 4 + 8 * c), 0, right ? cases[c].u1 : cases[c].u0, 0.5, 0, 1);
+        }
+    }
+    tx_draw();
+    for (int c = 0; c < 3; c++) {
+        const int width = (int)cases[c].x1, y = 8 * c + 1;
+        unsigned n = 0, exact = 0, below = 0, other = 0;
+        for (int x = 0; x < width; x++) {
+            const uint32_t texel = tx_px(x, y) >> 16 & 0xff;
+            const double u = cases[c].u0 + (cases[c].u1 - cases[c].u0) * (x + 0.5) / cases[c].x1;
+            const int want = u < 0 ? 0 : (int)u;
+            if ((int)texel == want) exact++; else if ((int)texel == want - 1) below++; else other++;
+            tx_bytes[n++] = (uint8_t)texel;
+        }
+        char label[48];
+        snprintf(label, sizeof label, "%s: texel red by x", cases[c].name);
+        tx_hex(label, tx_bytes, n);
+        out("edge %-8s floor(u) %u, one below %u, other %u", cases[c].name, exact, below, other);
+    }
+    tx_clear();
+    // Down a column: 1x256, the same edges in v.
+    tx_bind(0, down_p, tx_format(0x12, 1, 0, 0), 0x00030303, TX_ON, 64, TX_NEAREST, 1 << 16 | 256);
+    for (int k = 0; k < 4; k++) {
+        const int right = k == 1 || k == 2, below = k >= 2;
+        tx_tex(tx_corner(right * 4, below ? 256 : 0), 0, 0.5, below ? 255.5 : -0.5, 0, 1);
+    }
+    tx_draw();
+    unsigned n = 0, exact = 0, below = 0, other = 0;
+    for (int y = 0; y < 256; y++) {
+        const uint32_t texel = tx_px(1, y) >> 16 & 0xff;
+        if ((int)texel == y) exact++; else if ((int)texel == y - 1) below++; else other++;
+        tx_bytes[n++] = (uint8_t)texel;
+    }
+    tx_hex("edges v: texel red by y", tx_bytes, n);
+    out("edge %-8s floor(v) %u, one below %u, other %u", "edges v", exact, below, other);
+    tx_clear();
+    tx_end("tx_edge");
+}
+static void tx_edge_sw(void)
+{
+    if (!tx_begin("tx_edge_sw")) return;
+    uint32_t row_p, col_p, sq_p;
+    uint32_t *row = (uint32_t *)tx_alloc(256 * 4, &row_p), *col = (uint32_t *)tx_alloc(256 * 4, &col_p),
+             *sq = (uint32_t *)tx_alloc(16 * 16 * 4, &sq_p);
+    for (uint32_t i = 0; i < 256; i++) row[i] = col[i] = 0xff000040u | i << 16 | (255 - i) << 8;
+    for (uint32_t y = 0; y < 16; y++)
+        for (uint32_t x = 0; x < 16; x++) {
+            uint32_t at = 0;
+            for (int b = 0; b < 4; b++) at |= ((x >> b) & 1u) << (2 * b) | ((y >> b) & 1u) << (2 * b + 1);
+            sq[at] = 0xff000000u | x << 20 | y << 12; // red = 16x, green = 16y
+        }
+    __asm__ __volatile__("sfence");
+    tx_stages(1, 0, 0, 0);
+    // A row: 256x1, coordinates normalized (u / 256).
+    tx_bind(0, row_p, tx_format(0x06, 1, 8, 0), 0x00030303, TX_ON, 0, TX_NEAREST, 0);
+    static const struct { const char *name; double x1, u0, u1; } cases[] = {
+        {"centers", 256, 0, 256}, {"edges", 256, -0.5, 255.5}, {"2/5", 640, 0, 256},
+    };
+    for (int c = 0; c < 3; c++)
+        for (int k = 0; k < 4; k++) {
+            const int right = k == 1 || k == 2, below = k >= 2;
+            tx_tex(tx_corner(right ? cases[c].x1 : 0, below * 4 + 8 * c), 0,
+                   (right ? cases[c].u1 : cases[c].u0) / 256.0, 0.5, 0, 1);
+        }
+    tx_draw();
+    for (int c = 0; c < 3; c++) {
+        const int width = (int)cases[c].x1, y = 8 * c + 1;
+        unsigned n = 0, exact = 0, below = 0, other = 0;
+        for (int x = 0; x < width; x++) {
+            const uint32_t texel = tx_px(x, y) >> 16 & 0xff;
+            const double u = cases[c].u0 + (cases[c].u1 - cases[c].u0) * (x + 0.5) / cases[c].x1;
+            const int want = u < 0 ? 0 : (int)u;
+            if ((int)texel == want) exact++; else if ((int)texel == want - 1) below++; else other++;
+            tx_bytes[n++] = (uint8_t)texel;
+        }
+        char label[48];
+        snprintf(label, sizeof label, "sw %s: texel red by x", cases[c].name);
+        tx_hex(label, tx_bytes, n);
+        out("edge sw %-8s floor(u) %u, one below %u, other %u", cases[c].name, exact, below, other);
+    }
+    tx_clear();
+    // A column: 1x256.
+    tx_bind(0, col_p, tx_format(0x06, 1, 0, 8), 0x00030303, TX_ON, 0, TX_NEAREST, 0);
+    for (int k = 0; k < 4; k++) {
+        const int right = k == 1 || k == 2, below = k >= 2;
+        tx_tex(tx_corner(right * 4, below ? 256 : 0), 0, 0.5, (below ? 255.5 : -0.5) / 256.0, 0, 1);
+    }
+    tx_draw();
+    {
+        unsigned n = 0, exact = 0, below = 0, other = 0;
+        for (int y = 0; y < 256; y++) {
+            const uint32_t texel = tx_px(1, y) >> 16 & 0xff;
+            if ((int)texel == y) exact++; else if ((int)texel == y - 1) below++; else other++;
+            tx_bytes[n++] = (uint8_t)texel;
+        }
+        tx_hex("sw edges v: texel red by y", tx_bytes, n);
+        out("edge sw %-8s floor(v) %u, one below %u, other %u", "edges v", exact, below, other);
+    }
+    tx_clear();
+    // 16x16: pixel (x, y) at texel coordinate (x, y) exactly, x and y 0..15 (a 16x16 quad at (32, 32)).
+    tx_bind(0, sq_p, tx_format(0x06, 1, 4, 4), 0x00030303, TX_ON, 0, TX_NEAREST, 0);
+    for (int k = 0; k < 4; k++) {
+        const int right = k == 1 || k == 2, below = k >= 2;
+        tx_tex(tx_corner(32 + right * 16, 32 + below * 16), 0, (right ? 15.5 : -0.5) / 16.0, (below ? 15.5 : -0.5) / 16.0, 0, 1);
+    }
+    tx_draw();
+    {
+        unsigned n = 0, exact = 0, off_u = 0, off_v = 0, other = 0;
+        for (int y = 0; y < 16; y++)
+            for (int x = 0; x < 16; x++) {
+                const uint32_t c = tx_px(32 + x, 32 + y);
+                const int tu = (int)((c >> 16 & 0xff) / 16), tv = (int)((c >> 8 & 0xff) / 16);
+                if (tu == x && tv == y) exact++; else if (tu != x && tv == y) off_u++; else if (tu == x) off_v++; else other++;
+                tx_bytes[n++] = (uint8_t)(tu << 4 | tv);
+            }
+        tx_hex("sw 2d edges: texel u<<4|v by pixel", tx_bytes, n);
+        out("edge sw 2d       floor both %u, u off %u, v off %u, both off %u", exact, off_u, off_v, other);
+    }
+    tx_clear();
+    tx_end("tx_edge_sw");
+}
+
+// After every other graphics section (main.c), so the sections above keep the state they were measured in.
+static void tx_late_tests(void)
+{
+    if (!tx_v || !tx_pool || !cell_vertices) return;
+    gpu_mask();
+    tx_csc();
+    tx_lodbias();
+    tx_edge();
+    tx_edge_sw();
+    pts_size();
+    gpu_unmask();
+}
 
 static void tx_tests(void)
 {

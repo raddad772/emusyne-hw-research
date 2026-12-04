@@ -6,8 +6,8 @@
 // word in C and scratch-booted (RST 0, then 1 with the mailbox words X:10-2F cleared, then released); each writes its
 // own mark to X:10, and X:1D = 5E5E5E after a stack error, 11EE60 after an illegal instruction. A program that waits
 // for frames writes X:FFFFC4 = 1 (frame done) before its first wait: a program that waits first never sees a frame.
-// Sections run in this order: snd_frames, snd_T, snd_G1, snd_G3, snd_G2, snd_EP, snd_G7, snd_A13, snd_rings, snd_G10,
-// snd_regs, snd_G9, snd_A13_modes, snd_G11.
+// Sections run in this order: snd_voice_off (from sound_tests(), before the rest), snd_frames, snd_T, snd_G1, snd_G3,
+// snd_G2, snd_EP, snd_G7, snd_A13, snd_rings, snd_G10, snd_regs, snd_G9, snd_A13_modes, snd_G11.
 //
 // Each section's lines are in probe-data.txt between "#### NAME" and "#### end NAME". Numbers are hex unless said.
 // Shared line forms:
@@ -94,6 +94,13 @@
 //   stopped at the instruction, 2 it went past; f frames counted in 20 ms (X:11); w X:13 (the WAIT-in-the-frame-
 //   loop case: passes after its WAIT); p P:40; r the GP's reset register. Each is followed by a 20 ms window line
 //   "  : ...". Last "G11 after: frames ...".
+// snd_voice_off: how a playing voice stops. A steady DC voice (full, 400000h in the mix) into bin 9, then VOICE_OFF
+//   (128h) or VOICE_PAUSE (140h, bit 18) sent once a frame has played `into` samples; bin 9's 32 words are read in
+//   each frame after `into` samples of it have played. "NAME frame G[ (method sent in this one)]: w0 .. w31" (24-bit
+//   words), frame 0 the one before the method, frame 1 the one it is sent in. O1 full volume and O2 at attenuation
+//   280h, sent 8 samples in, frames 0-8; O3 full, sent 24 samples in. P1 paused 8 samples in for frames 1-5, then
+//   resumed (pause bit clear) at once in frame 6 ("P1 resumed in frame 6"), frames 6-11 after it. Whether the words
+//   drop to 0 at once, fade across a frame, or the voice finishes the frame it is in shows in the frames after 1.
 // Most sections end with a "| sound ..." screen line summing up their result.
 
 // ---------------------------------------------------------------- time
@@ -1418,6 +1425,112 @@ static void sd_a13_risk(void)
         data("A13 after: frames %s\r\n", sd_frames_ok() ? "come" : "do not come");
     }
     section_end("snd_A13_modes");
+}
+
+// ---------------------------------------------------------------- snd_voice_off: a voice turned off or paused
+// A steady DC voice (SRC_DC_LONG into bin 9) is stopped with VOICE_OFF (128h) or paused with VOICE_PAUSE (140h, bit
+// 18 set), `into` samples into a frame (the sample counter XGSCNT, 32 samples a frame), and bin 9 of the mix is read
+// in the frames around it. Run from main.c's sound_tests() before the other sound sections, only when the baseline
+// voice was heard in the mix.
+static int32_t mix_word(int bin, int n) // a mix bin's word n, sign-extended from 24 bits
+{
+    uint32_t v = rd(0x35000 + (bin * 32 + n) * 4) & 0xffffff;
+    return (int32_t)(v ^ 0x800000) - 0x800000;
+}
+static voice_t dc_voice(int bin) // the 1024-sample DC loop, full volume on route 0 into the bin
+{
+    voice_t v = voice_new(0, SRC_DC_LONG, FMT_S16);
+    v.end = 1023;
+    vol_route(&v, 0, 0);
+    bin_route(&v, 0, bin);
+    return v;
+}
+static uint32_t vo_frame; // the sample counter's frame (XGSCNT / 32) last waited for
+
+// The next frame once `into` samples of it have played (the voice processor has written the frame's mix by then).
+static void vo_next_frame(unsigned into)
+{
+    for (;;) {
+        const uint32_t now = rd(0x200c);
+        if ((now >> 5) == vo_frame || (now & 31) < into) continue;
+        vo_frame = now >> 5;
+        return;
+    }
+}
+static void vo_take(int32_t frame[32])
+{
+    for (int n = 0; n < 32; n++) frame[n] = mix_word(9, n);
+}
+static void vo_report(const char *name, const char *what, int32_t frames[][32], int count, int marked)
+{
+    group();
+    out("%s %s", name, what);
+    for (int g = 0; g < count; g++)
+        out(" %c%06X %06X %06X %06X %06X", g == marked ? '>' : ' ', (unsigned)frames[g][0] & 0xffffff,
+            (unsigned)frames[g][8] & 0xffffff, (unsigned)frames[g][16] & 0xffffff, (unsigned)frames[g][24] & 0xffffff,
+            (unsigned)frames[g][31] & 0xffffff);
+    for (int g = 0; g < count; g++) {
+        data("%s frame %d%s:", name, g, g == marked ? " (method sent in this one)" : "");
+        for (int n = 0; n < 32; n++) data(" %06X", (unsigned)frames[g][n] & 0xffffff);
+        data("\r\n");
+    }
+}
+// A steady voice, then `method` (128h off or 140h pause) sent `into` samples into a frame: the frame before the
+// one it is sent in and the frames after.
+static void vo_stop(const char *name, uint32_t att, unsigned into, int pause)
+{
+    live("%s", name);
+    voice_t v = dc_voice(9);
+    vol_route(&v, 0, att);
+    const int h = voice_start(&v);
+    Sleep(30); // past the first frame's fade-in and any envelope
+    int32_t frames[16][32];
+    vo_frame = rd(0x200c) >> 5;
+    vo_next_frame(into);
+    vo_take(frames[0]);
+    vo_next_frame(into);
+    if (pause) fe(0x140, 0x40000u | (uint32_t)h);
+    else fe(0x128, (uint32_t)h);
+    vo_take(frames[1]);
+    int got = 2;
+    for (; got < (pause ? 6 : 9); got++) {
+        vo_next_frame(into);
+        vo_take(frames[got]);
+    }
+    if (pause) {
+        fe(0x140, (uint32_t)h); // resume: pause bit clear
+        const int resumed = got;
+        vo_take(frames[got++]);
+        for (; got < resumed + 6; got++) {
+            vo_next_frame(into);
+            vo_take(frames[got]);
+        }
+        voice_stop(h);
+        Sleep(20);
+        vo_report(name, "pause 4 frames, resume (> = paused):", frames, got, 1);
+        group();
+        out("  resumed in frame %d", resumed);
+        data("%s resumed in frame %d\r\n", name, resumed);
+        return;
+    }
+    Sleep(20);
+    char what[80];
+    snprintf(what, sizeof what, "VOICE_OFF %u in, att %03Xh (> = sent):", into, (unsigned)att);
+    vo_report(name, what, frames, got, 1);
+}
+static void snd_voice_off(int mix_heard)
+{
+    if (!section_begin("snd_voice_off")) return;
+    if (!mix_heard) out("snd_voice_off: no mix heard, so not run");
+    else {
+        // The block's header goes onto the page with its first line.
+        snprintf(pending_header, sizeof pending_header, "%s", "-- a voice turned off or paused: samples 0 8 16 24 31 --");
+        vo_stop("O1", 0, 8, 0);
+        vo_stop("O2", 0x280, 8, 0);
+        vo_stop("P1", 0, 8, 1);
+        vo_stop("O3", 0, 24, 0);
+    }
+    section_end("snd_voice_off");
 }
 
 static void sound_sections(void)

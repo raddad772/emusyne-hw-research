@@ -1,7 +1,7 @@
 # Sections left out of the suite
 
-The suite grew from a series of probe builds (19 through 23 for the graphics sections, earlier ones for the vertex,
-pixel, system and sound sections) run on one console. These sections ran in some build and are not here, with the
+The suite grew from a series of probe builds (19 through 31 for the graphics sections, earlier ones for the vertex,
+pixel, system and sound sections, and 31 for `snd_voice_off`) run on a retail console and a development kit. These sections ran in some build and are not here, with the
 reason. Everything else measured something and is in `tests/`, with the console's lines in `reference/`.
 
 ## Stopped the console, or might
@@ -34,4 +34,6 @@ write and never stopped anything: they are here as `snd_G9`, `snd_G10` and `snd_
 
 ## Made from games' data
 Sections built from draws, programs or vertices taken from commercial games are not ours to publish:
-`scenes`, `titles`, `water`, and `r15_bf2` (a game's reflection, frame to frame).
+`scenes`, `titles`, `water`, and `r15_bf2` (a game's reflection, frame to frame); `c96_door` and `c96_stream` (a
+game's lighting program with its constants and vertices, and a stretch of its command stream, run on the chip: the
+console computed what Emusyne does from the same input).

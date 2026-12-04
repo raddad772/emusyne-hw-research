@@ -1,8 +1,10 @@
 # Original Xbox: what the probes measured
 
-Rules read off the console's numbers in `reference/`. One console was measured: kernel 1.0.5838.1, an HDTV pack, a
-1.2/1.3-class board (the video encoder answers at 8Ah). A rule here was settled by data unless it says "hypothesis".
-Section names in brackets point at the reference files.
+Rules read off the console's numbers in `reference/`. Two machines were measured: a retail console (kernel
+1.0.5838.1, an HDTV pack, a 1.2/1.3-class board; the video encoder answers at 8Ah) for most sections, and a
+development kit (debug kernel 1.0.4627.32769, an HDTV pack) for `pts_size`, `xf_context`, `tx_edge_sw` and
+`snd_voice_off`; each reference file's second line says which. A rule here was settled by data unless it says
+"hypothesis". Section names in brackets point at the reference files.
 
 ## Rasterizer and depth
 - **Positions:** each corner is truncated to 1/16 pixel before setup, and depths are floored, not rounded
@@ -26,6 +28,14 @@ Section names in brackets point at the reference files.
 - NORMAL3S (S1) attributes are (2s + 1) / 65535; CMP components are widened to 16 bits first (`arl_s1`).
 - UB attributes are n / 255 rounded toward zero, never above n / 255 (`arl_s1`).
 - The MAC unit rounds toward zero (`mac`).
+- **Fixed-function work and the transform constants:** switching between fixed function and programs, and
+  fixed-function draws (lit or unlit), change no constant row. Fixed-function state methods do write rows: light n's
+  local position c40+n (with z copied into w), its spot direction c48+n, the eye position c56, the fog plane c57,
+  texture stage n's texgen planes c64+8n to c67+8n and its texture matrix c68+8n to c71+8n. Back lights,
+  materials, scene ambient, fog parameters, specular and point parameters and the eye direction write no row
+  (`xf_context`).
+- **A program's point size (oPts)** is capped at 63 pixels across, as the fixed function's sizes are; SET_POINT_SIZE
+  does not scale it (`pts_size`).
 - An inline vertex (immediate mode) sets attribute 3's current value; after array draws, the current value is that of
   the last vertex fetched (`imm_diffuse`, `imm_fetch`).
 
@@ -49,6 +59,11 @@ Section names in brackets point at the reference files.
 - **Anisotropy:** level = log2(max(major / 2^aniso, minor)), with 2, 4 or 8 bilinear taps along the major axis
   (`tx_aniso`).
 - A linear (rectangle) texture always filters with its MAG filter (`tx_lod_b`).
+- **Nearest filter at a texel edge:** where a pixel's coordinate lands exactly on an edge, the texel is the floor on
+  the 1/256 grid, every pixel, for linear textures (`tx_edge`, on both machines) and swizzled ones (`tx_edge_sw`).
+- SET_TEXTURE_FILTER's LOD bias (bits 12:0, signed, in 256ths) is applied in full, down to -5.0 (`tx_lodbias`).
+- **Color space conversion (CONTROL0 COLOR_SPACE_CONVERT):** the combiners see the YUV texture's Y, Cb and Cr; the
+  conversion to RGB is applied to the combiners' output (`tx_csc`).
 - YUV textures are filtered before conversion (`tx_yuv`).
 - Quincunx and Gaussian kernels: 5 taps and 3x3 (1-2-1) (`tx_kernel`).
 - DXT1 three-color blocks are dithered with a fixed 4x4 pattern anchored to the texel, not the screen
@@ -59,6 +74,10 @@ Section names in brackets point at the reference files.
 - A draw whose shader stage reads a disabled texture is dropped (STATE_INVALID) (`tx_none`).
 - SET_DOT_RGBMAPPING 5 and 6 are refused with a DATA_ERROR (`tx_dot`).
 - A cube map's zero direction reads +X face texel (0, 0) (`tx_cube`).
+
+## Blending
+- An X8R8G8B8 target's destination alpha reads as 1 whatever its X byte holds; a blended pixel's X byte is written
+  00, and pixels outside the draw keep theirs. An A8R8G8B8 target reads its stored alpha (`bl_x8`).
 
 ## System
 - The CPU's TSC runs at 733.333 MHz and the ACPI PM timer at 3.375 MHz (`sy_ptimer`, `snd_A13`).
@@ -72,5 +91,9 @@ Section names in brackets point at the reference files.
 - A taken jump, branch or call at a DO loop's last address still steps the loop counter (`snd_G10`).
 - Circular DMA rings start on a whole doubleword in format 1 too (`snd_rings`).
 - XGSCNT steps one sample at a time, at 48 kHz (`snd_A13`).
+- **Stopping a voice:** VOICE_OFF and VOICE_PAUSE stop a playing voice dead: its output is unchanged for the frame
+  the method lands in, then zero in every sample of the next, with no fade out. A paused voice comes back at full
+  level in its first frame after the resume, with no fade in. The same 8 or 24 samples into a frame
+  (`snd_voice_off`).
 - Hypothesis: the GP and EP charge clocks per instruction and catch up on frames they owe after a stall (`snd_T`,
   `snd_EP`, `snd_G11`).

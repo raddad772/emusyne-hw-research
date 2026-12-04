@@ -5,7 +5,7 @@
 // (texels read 1:1, constants, one color a cell), reads them back and writes the raw numbers.
 // Each section's lines are in probe-data.txt between "#### NAME" and "#### end NAME".
 //
-// Common lines. "ms M bytes B" ends every section (its time, its data). "gpu error ..." (gpu.h) means the GPU refused
+// Common lines. "ms M bytes B" ends every section but bl_x8 (its time, its data). "gpu error ..." (gpu.h) means the GPU refused
 // a method (address bits 12:0 = the method) and the picture after it may be the one before; "errors N" then counts
 // them before "ms". "| text" lines are the screen lines. Formats:
 //   "LABEL n" then n hex bytes, a byte 4 or more times in a row as VV(count) (px_bytes); bits (px_bits): "LABEL n"
@@ -108,6 +108,11 @@
 //   words) a third written as alpha first, then white times it.
 // px_r9: formats 1, 2, 4-8: "format F top byte, alpha x 256": the stored word's top byte for alpha 0-255; "format F
 //   masks rgb, a, r, untouched 4": draws under color masks rgb, alpha, red, and a pixel left alone, over 5A5A5A5A.
+// bl_x8: destination alpha on a target that stores none, screen lines only (run after every other graphics section).
+//   "format F byte B dstA|1-dstA: P (outside Q)": a 40h gray square blended as src x srcA + dst x dstA (or 1 - dstA)
+//   over 80h gray whose top byte the CPU set to B; P a pixel inside the square, Q one outside it. F 4 X8R8G8B8 (Z8),
+//   F 8 A8R8G8B8, the control whose alpha is real. A target without alpha reads its destination alpha as one: P is
+//   then C0C0C0 for dstA and 404040 for 1-dstA, whatever byte B is.
 // px_r4: the multisample control (1D7Ch) for modes 0 1 2 (1, 2, 4 samples). "mode M on O masks ... 24": 12 sample
 //   masks, multisampling off/on, two bytes a mask (high first): bit k*4 + s = sample s of pixel k of (10,10) (11,10)
 //   (10,11) (11,11). "mode M on O alpha to coverage: first alpha, broken B": per pixel of a 4x4 cell and sample the
@@ -1928,6 +1933,64 @@ static void px_r9(void)
         data_words(name, seen, 4);
     }
     px_close();
+}
+
+// ---------------------------------------------------------------- bl_x8: destination alpha on a target without alpha
+// Each case fills the target with 80h gray and the byte above it 00h or FFh from the CPU, then draws a 40h gray
+// square, sfactor SRC_ALPHA, dfactor DST_ALPHA or ONE_MINUS_DST_ALPHA. Reading the stored byte as the destination
+// alpha would blacken (or keep) the target under the square depending on that byte; reading it as one does not.
+#define BX_X 64
+#define BX_Y 64
+static uint32_t bl_x8_case(uint32_t format, uint32_t high, uint32_t dfactor, uint32_t *above)
+{
+    raster_setup(0);
+    raster_texturing(TEXTURE_NONE, 0);
+    volatile uint32_t *color = (volatile uint32_t *)raster_color;
+    for (int y = BX_Y - 8; y < BX_Y + 24; y++)
+        for (int x = BX_X - 8; x < BX_X + 24; x++) color[y * SURFACE_W + x] = high << 24 | 0x808080u;
+    __asm__ __volatile__("sfence");
+    uint32_t *p = pb_begin();
+    p = pb_push1(p, NV097_SET_SURFACE_FORMAT, 0x120u | format);
+    p = pb_push1(p, NV097_SET_DEPTH_TEST_ENABLE, 0);
+    p = pb_push1(p, NV097_SET_DEPTH_MASK, 0);
+    p = pb_push1(p, NV097_SET_BLEND_FUNC_SFACTOR, 0x0302); // SRC_ALPHA
+    p = pb_push1(p, NV097_SET_BLEND_FUNC_DFACTOR, dfactor);
+    p = pb_push1(p, NV097_SET_BLEND_EQUATION, 0x8006);     // FUNC_ADD
+    p = pb_push1(p, NV097_SET_BLEND_ENABLE, 1);
+    pb_end(p);
+    raster_begin();
+    raster_flat(BX_X, BX_Y, BX_X + 16, BX_Y + 16, 0, 64.0f / 255.0f);
+    raster_draw();
+    p = pb_begin();
+    p = pb_push1(p, NV097_SET_BLEND_ENABLE, 0);
+    pb_end(p);
+    raster_idle();
+    const uint32_t in = color[(BX_Y + 8) * SURFACE_W + BX_X + 8];
+    *above = color[(BX_Y - 4) * SURFACE_W + BX_X + 8];
+    raster_setup(0);
+    poll_pads();
+    return in;
+}
+static void bl_x8(void)
+{
+    if (!section_begin("bl_x8")) return;
+    if (!gpu_ready("bl_x8")) { section_end("bl_x8"); return; }
+    gpu_mask();
+    static const uint32_t formats[] = {0x4, 0x8};            // X8R8G8B8_Z8R8G8B8, A8R8G8B8
+    static const uint32_t highs[] = {0x00, 0xff};
+    static const uint32_t dfactors[] = {0x0304, 0x0305};     // DST_ALPHA, ONE_MINUS_DST_ALPHA
+    out("-- bl_x8: 40h gray over 80h gray, src x srcA + dst x f --");
+    for (unsigned f = 0; f < 2; f++)
+        for (unsigned h = 0; h < 2; h++)
+            for (unsigned d = 0; d < 2; d++) {
+                uint32_t above;
+                const uint32_t in = bl_x8_case(formats[f], highs[h], dfactors[d], &above);
+                out("format %X byte %02X %s: %08X (outside %08X)", (unsigned)formats[f], (unsigned)highs[h],
+                    d ? "1-dstA" : "dstA", (unsigned)in, (unsigned)above);
+            }
+    raster_setup(0);
+    gpu_unmask();
+    section_end("bl_x8");
 }
 
 // ---------------------------------------------------------------- R4: the multisample control
