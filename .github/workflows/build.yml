@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR GPL-2.0-or-later
+# Builds the Xbox probe on every push and pull request. A push to main also replaces the "latest" release with the
+# fresh XBEs, so there is always a current build to download and run.
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  # The nxdk the probe is developed with; move it on deliberately.
+  NXDK_COMMIT: 14d5ee97e73347c973f1f57b68b79ec08c9e77f2
+
+jobs:
+  xbox:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the tools nxdk needs
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang lld llvm bison flex make zip
+
+      - name: Cache nxdk
+        uses: actions/cache@v4
+        with:
+          path: nxdk
+          key: nxdk-${{ env.NXDK_COMMIT }}-${{ runner.os }}
+
+      - name: Get nxdk
+        run: |
+          if [ ! -d nxdk/.git ]; then
+            git init -q nxdk
+            git -C nxdk remote add origin https://github.com/XboxDev/nxdk.git
+            git -C nxdk fetch -q --depth 1 origin "$NXDK_COMMIT"
+            git -C nxdk checkout -q FETCH_HEAD
+            git -C nxdk submodule update --init lib/pdclib lib/usb/libusbohci lib/net/lwip lib/zlib/zlib \
+              lib/libpng/libpng lib/libjpeg/libjpeg-turbo
+          fi
+
+      - name: Build (console, and emulator with PROBE_EMULATOR)
+        run: |
+          export NXDK_DIR="$GITHUB_WORKSPACE/nxdk" PATH="$GITHUB_WORKSPACE/nxdk/bin:$PATH"
+          mkdir -p out/xbox-hw-probe out/xbox-hw-probe-emulator
+          cd xbox
+          make GEN_XISO= -j4
+          cp bin/default.xbe ../out/xbox-hw-probe/default.xbe
+          rm -f main.obj main.exe bin/default.xbe
+          make GEN_XISO= EXTRA=-DPROBE_EMULATOR -j4
+          cp bin/default.xbe ../out/xbox-hw-probe-emulator/default.xbe
+          ls -l ../out/*/default.xbe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xbox-hw-probe
+          path: out/
+
+      - name: Publish as the latest release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd out
+          zip -q -r xbox-hw-probe.zip xbox-hw-probe
+          zip -q -r xbox-hw-probe-emulator.zip xbox-hw-probe-emulator
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest xbox-hw-probe.zip xbox-hw-probe-emulator.zip --target "$GITHUB_SHA" --latest \
+            --title "Latest build" \
+            --notes "Built from ${GITHUB_SHA} on every push to main. xbox-hw-probe.zip is for a console (xbox/README.md, \"Run it on a console\"); xbox-hw-probe-emulator.zip is built with PROBE_EMULATOR for emulators."

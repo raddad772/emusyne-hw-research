@@ -11,6 +11,9 @@ They were written mostly with an LLM, which is why they live here rather than be
   unit; system chips and timing; the APU's DSPs. One program, the console's results per section, a compare tool and
   notes on what the console showed.
 
+A current build of each probe is in the [latest release](https://github.com/raddad772/emusyne-hw-research/releases/tag/latest),
+rebuilt on every push.
+
 More systems will follow.
 
 ## License
