@@ -4,8 +4,10 @@
 //   probe-data.txt    every section's raw lines between "#### NAME" and "#### end NAME" (screen lines a section
 //                     prints are copied there too, as "| text")
 //   probe-results.txt the screen lines, shown as pages at the end (A next page, B previous page)
-//   probe-state.txt   "start NAME" / "done NAME": a section that stopped a run is skipped by the next run
-// The data file is written again after every section, so a section that stops the machine costs only itself.
+//   probe-state.txt   "start NAME" / "done NAME": a section that stopped a run is skipped by the next run;
+//                     "progress N/TOTAL NAME M:SS" at each section's start, "step WHAT" within some (harness/data.h)
+// The data file is written again after every section, so a section that stops the machine costs only itself. While
+// the probe runs, the screen shows "[N/TOTAL] NAME  M:SS": the section, of those this run does, and the time so far.
 //
 // The whole suite builds as one translation unit: this file includes the harness (harness/) and then every test
 // file (tests/). A test file's sections are called below, in the order they run; README.md says how to pick
@@ -286,7 +288,7 @@ int main(void)
         r15_tests();             // r15_edges r15_depths r15_w r15_textures r15_quads
         // Last, so every section above keeps the state it was measured in.
         tx_late_tests();         // tx_csc tx_lodbias tx_edge tx_edge_sw pts_size
-        xf_tests();              // xf_context
+        xf_tests();              // xf_context xf_reset pg_regs
         bl_x8();
     }
 #endif

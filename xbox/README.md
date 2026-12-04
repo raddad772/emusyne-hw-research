@@ -24,12 +24,17 @@ Sections run in this order (names as they appear in the output and in `reference
 | Polygon offset, clip range | off_cal, off_ends, off_title2 | tests/raster/depth_range.h |
 | Rasterizer | r15_edges, r15_depths, r15_w, r15_textures, r15_quads | tests/raster/rasterizer.h |
 | Textures, later | tx_csc, tx_lodbias, tx_edge, tx_edge_sw, pts_size | tests/textures/textures.h |
-| Transform constants | xf_context | tests/vertex/transform_constants.h |
+| Transform constants | xf_context, xf_reset, pg_regs | tests/vertex/transform_constants.h |
 | Blending | bl_x8 | tests/pixel/pixel.h |
 | Sound (APU DSPs) | snd_voice_off, then snd_* | tests/sound/sound.h |
 
 Each test file starts with a comment on what its sections measure and how to read their lines. A whole run takes
 about five minutes on a console.
+
+## Download
+Every push to `main` is built by GitHub Actions and published as the
+[latest release](https://github.com/raddad772/emusyne-hw-research/releases/tag/latest): `xbox-hw-probe.zip` holds the
+console build (`xbox-hw-probe/default.xbe`), `xbox-hw-probe-emulator.zip` the emulator build (`PROBE_EMULATOR`).
 
 ## Build
 It builds with [nxdk](https://github.com/XboxDev/nxdk):
@@ -45,7 +50,11 @@ Options:
 - `PROBE_ONLY=",a,b,"` / `PROBE_SKIP=",a,b,"`: run only, or skip, the sections named (commas around every name), e.g.
   `./build.sh '-DPROBE_SKIP="\",sy_pad,sy_hdd,\""'`.
 - `PROBE_EMULATOR`: leaves out the few reads an emulator is likely not to model and stop at (GPU error detail
-  registers, parts of the APU's register space). Use it for emulator runs; a console run should not.
+  registers, parts of the APU's register space, `pg_regs`' register reads). Use it for emulator runs; a console run
+  should not.
+
+The Makefile runs `tools/sections.sh` first: it lists every section name in the sources (into `sections.inc`), which
+gives the progress line its total.
 
 At run time, a `probe-select.txt` beside the XBE with lines `only NAME` and/or `skip NAME` (a trailing `*` matches a
 prefix: `skip snd_*`) selects sections without rebuilding.
@@ -53,14 +62,19 @@ prefix: `skip snd_*`) selects sections without rebuilding.
 ## Run it on a console
 1. Copy `bin/default.xbe` into a new, empty folder on the hard disk (for example `E:\Apps\xbox-hw-probe`) and start it
    from there; it writes its files beside itself (or to the root of E: if it cannot).
-2. Leave one controller plugged in. The screen shows the section running and may flicker. On an HDTV pack it switches
-   to 480i near the start, the mode the reference was measured in.
+2. Leave one controller plugged in. The screen shows the section running, its number of the total and the time so
+   far (`[53/132] sy_cpuid  0:19`), and may flicker. On an HDTV pack it switches to 480i near the start, the mode the
+   reference was measured in.
 3. It is done when pages of text appear ending in `-- end --`. A and B turn pages; LT + RT + Back + Start returns to
    the dashboard.
 
-It writes `probe-data.txt` (every section's raw lines), `probe-results.txt` (the screen lines) and `probe-state.txt`.
-If a section stops the console, switch it off and on and start the probe again from the same folder: it skips the
-section that stopped it. It writes nothing else to the disk, and nothing to the EEPROM or flash; the files hold no
+It writes `probe-data.txt` (every section's raw lines), `probe-results.txt` (the screen lines) and `probe-state.txt`
+(each section's start and end, `progress N/TOTAL NAME M:SS` lines, and the steps inside long sections). The data file
+is saved after every section, so a run that stops keeps everything measured before it. If a section stops the console,
+switch it off and on and start the probe again from the same folder: it skips the section that stopped it (a
+`stopped ...` line carries that forward until a run completes). `pg_regs` reads the GPU's registers in blocks of 64
+and saves each block as it goes; a block that stops the console is skipped on the next run, in all four of its read
+sets, and the rest of the section runs. It writes nothing else to the disk, and nothing to the EEPROM or flash; the files hold no
 serial number, MAC address or key.
 
 ## Run it in an emulator, and compare
@@ -79,7 +93,7 @@ console too, and a few tables depend on state left by the sections before them.
 ## The reference
 `reference/NAME.txt` is the console's output for section NAME, with two header lines saying which run and which machine
 it came from. Most sections were measured on one retail console (kernel 1.0.5838.1, HDTV pack, a 1.2/1.3-class
-board); `pts_size`, `xf_context`, `tx_edge_sw` and `snd_voice_off` on a development kit (debug kernel
+board); `pts_size`, `xf_context`, `xf_reset`, `tx_edge_sw` and `snd_voice_off` on a development kit (debug kernel
 1.0.4627.32769, HDTV pack). All of it comes from runs of the probe builds this suite was made from. One machine is
 one machine: a rule here may differ on another board revision. Results from other consoles are welcome.
 

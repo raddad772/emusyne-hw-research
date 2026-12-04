@@ -6,3 +6,4 @@
 bin/
 main.lib
 __pycache__/
+sections.inc

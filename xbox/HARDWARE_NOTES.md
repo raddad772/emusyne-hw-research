@@ -2,8 +2,8 @@
 
 Rules read off the console's numbers in `reference/`. Two machines were measured: a retail console (kernel
 1.0.5838.1, an HDTV pack, a 1.2/1.3-class board; the video encoder answers at 8Ah) for most sections, and a
-development kit (debug kernel 1.0.4627.32769, an HDTV pack) for `pts_size`, `xf_context`, `tx_edge_sw` and
-`snd_voice_off`; each reference file's second line says which. A rule here was settled by data unless it says
+development kit (debug kernel 1.0.4627.32769, an HDTV pack) for `pts_size`, `xf_context`, `xf_reset`, `tx_edge_sw`
+and `snd_voice_off`; each reference file's second line says which. A rule here was settled by data unless it says
 "hypothesis". Section names in brackets point at the reference files.
 
 ## Rasterizer and depth
@@ -34,6 +34,9 @@ development kit (debug kernel 1.0.4627.32769, an HDTV pack) for `pts_size`, `xf_
   texture stage n's texgen planes c64+8n to c67+8n and its texture matrix c68+8n to c71+8n. Back lights,
   materials, scene ambient, fog parameters, specular and point parameters and the eye direction write no row
   (`xf_context`).
+- **A PGRAPH reset** (PMC_ENABLE's PGRAPH bit off, then on, as Xbox Direct3D does when it sets the device up again)
+  keeps all 192 transform-constant rows and the vertex program memory: a program left at slot 100 runs the same after
+  a reset and a fresh setup without being sent again (`xf_reset`).
 - **A program's point size (oPts)** is capped at 63 pixels across, as the fixed function's sizes are; SET_POINT_SIZE
   does not scale it (`pts_size`).
 - An inline vertex (immediate mode) sets attribute 3's current value; after array draws, the current value is that of

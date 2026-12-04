@@ -14,6 +14,12 @@
 //
 // probe-state.txt holds "start NAME" and "done NAME" lines. At start-up a "start" without its "done" names a
 // section that stopped an earlier run: it is skipped. "complete" (written at the end) clears the list.
+// Between them, "step WHAT" lines mark a section's progress, and "progress N/TOTAL NAME M:SS" at each section's start
+// says how far the run got (N of the TOTAL sections this run does, M:SS since the probe started).
+// A section can instead be run again past the step that stopped it: if a run's last line is "step WHAT", it is
+// kept as "stopped SECTION WHAT" (carried into every later run until "complete"), and a section that calls
+// section_resume(name, prefix) before its start runs again when its own latest stop was a step starting with prefix;
+// it asks step_stopped(name, what) before each such step and leaves out those that stopped a run.
 //
 // Selecting sections:
 // - build time: PROBE_ONLY=",a,b," runs only those named; PROBE_SKIP=",a,b," skips those named (commas around
@@ -27,10 +33,13 @@
 static char *data_text; // physically contiguous, so a guest RAM dump holds it whole
 static unsigned data_used, data_lost;
 static char save_base[4];
-#define STATE_MAX 16384
+#define STATE_MAX 65536
 static char state_text[STATE_MAX];
 static char hung[64][24];
 static int hung_count;
+static struct { char section[24], what[40]; } stopped[64]; // "stopped SECTION WHAT", oldest first
+static int stopped_count;
+static DWORD probe_started; // GetTickCount() at start-up
 static char select_text[4096]; // probe-select.txt
 static int section_open;
 
@@ -78,6 +87,15 @@ static unsigned read_text(const char *name, char *text, unsigned size) // 0 if t
     text[length] = 0;
     return (unsigned)length;
 }
+// Lines that stand in for others until those are ready (a section's progress, saved as it goes): data_mark() before
+// them, data_rewind(mark) drops them again.
+static inline unsigned data_mark(void) { return data_used; }
+static inline void data_rewind(unsigned mark)
+{
+    if (!data_text || mark > data_used) return;
+    data_used = mark;
+    data_text[data_used] = 0;
+}
 static void data_alloc(void)
 {
     if (data_text) return;
@@ -94,21 +112,74 @@ static void data_start(void)
         snprintf(save_base, sizeof save_base, "%s", bases[k]);
         if (!save_text("probe-data.txt", "started\r\n", 9)) save_base[0] = 0;
     }
+    probe_started = GetTickCount();
     if (!save_base[0]) return;
     read_text("probe-select.txt", select_text, sizeof select_text);
     static char text[STATE_MAX];
     if (!read_text("probe-state.txt", text, sizeof text) || strstr(text, "complete")) return;
-    // "start NAME" without "done NAME": that section stopped the machine.
+    // "start NAME" without "done NAME": that section stopped the machine. The last one started is where it stopped.
+    const char *stopped_in = "";
     for (char *at = strstr(text, "start "); at; at = strstr(at + 6, "start ")) {
+        if (at != text && at[-1] != '\n') continue;
         char name[24] = "", done[32];
         for (int k = 0; k < 23 && at[6 + k] > ' '; k++) { name[k] = at[6 + k]; name[k + 1] = 0; }
         snprintf(done, sizeof done, "done %s\r", name);
-        if (!strstr(text, done) && hung_count < 64) snprintf(hung[hung_count++], sizeof hung[0], "%s", name);
+        if (strstr(text, done)) continue;
+        int k = 0;
+        while (k < hung_count && strcmp(hung[k], name)) k++;
+        if (k == hung_count && hung_count < 64) snprintf(hung[hung_count++], sizeof hung[0], "%s", name);
+        if (k < hung_count) stopped_in = hung[k];
+    }
+    // The steps that stopped earlier runs, then this one's: the last line, if it is a step.
+    for (char *at = text; *at;) {
+        char *end = at;
+        while (*end && *end != '\r' && *end != '\n') end++;
+        const int length = (int)(end - at);
+        if (length > 8 && !strncmp(at, "stopped ", 8) && stopped_count < 64) {
+            const char *name = at + 8, *what = name;
+            while (what < end && *what != ' ') what++;
+            if (what < end) {
+                snprintf(stopped[stopped_count].section, sizeof stopped[0].section, "%.*s", (int)(what - name), name);
+                snprintf(stopped[stopped_count++].what, sizeof stopped[0].what, "%.*s", (int)(end - what - 1), what + 1);
+            }
+        }
+        while (*end == '\r' || *end == '\n') end++;
+        if (!*end && length > 5 && !strncmp(at, "step ", 5) && stopped_in[0] && stopped_count < 64) {
+            snprintf(stopped[stopped_count].section, sizeof stopped[0].section, "%s", stopped_in);
+            snprintf(stopped[stopped_count++].what, sizeof stopped[0].what, "%.*s", length - 5, at + 5);
+        }
+        at = end;
     }
     for (int k = 0; k < hung_count; k++) {
         const unsigned used = (unsigned)strlen(state_text);
         snprintf(state_text + used, sizeof state_text - used, "start %s\r\n", hung[k]);
     }
+    for (int k = 0; k < stopped_count; k++) {
+        const unsigned used = (unsigned)strlen(state_text);
+        snprintf(state_text + used, sizeof state_text - used, "stopped %s %s\r\n", stopped[k].section, stopped[k].what);
+    }
+}
+// 1 if an earlier run stopped at section's step "what" (a "stopped" line).
+static inline int step_stopped(const char *section, const char *what)
+{
+    for (int k = 0; k < stopped_count; k++)
+        if (!strcmp(stopped[k].section, section) && !strcmp(stopped[k].what, what)) return 1;
+    return 0;
+}
+// Called before a section's start: a section that stopped an earlier run is run again (not skipped) if its latest
+// stop was at one of its own steps, those starting with prefix, which it leaves out itself (step_stopped).
+static void section_resume(const char *name, const char *prefix)
+{
+    int latest = -1;
+    for (int k = 0; k < stopped_count; k++)
+        if (!strcmp(stopped[k].section, name)) latest = k;
+    if (latest < 0 || strncmp(stopped[latest].what, prefix, strlen(prefix))) return;
+    for (int k = 0; k < hung_count; k++)
+        if (!strcmp(hung[k], name)) {
+            memmove(hung[k], hung[k + 1], sizeof hung[0] * (size_t)(hung_count - k - 1));
+            hung_count--;
+            break;
+        }
 }
 static void save_all(void);
 static unsigned section_errors_logged;
@@ -153,28 +224,68 @@ static int section_selected(const char *name)
     if (any_only && !only) return 0;
     return !skip;
 }
-static int section_begin(const char *name)
+// The section that stopped an earlier run and skips this one, or 0. The texture sections share their setup, so one
+// that stopped a run skips them all.
+static const char *section_hung(const char *name)
 {
     for (int k = 0; k < hung_count; k++)
-        if (!strcmp(hung[k], name)) {
-            out("%s: skipped, it stopped an earlier run", name);
-            data("\r\n#### %s skipped\r\n", name);
-            return 0;
-        }
-    // The texture sections share their setup, so one that stopped a run skips them all.
+        if (!strcmp(hung[k], name)) return hung[k];
     if (!strncmp(name, "tx_", 3))
         for (int k = 0; k < hung_count; k++)
-            if (!strncmp(hung[k], "tx_", 3)) {
-                static int said;
-                if (!said++) out("texture sections: skipped, %s stopped an earlier run", hung[k]);
-                data("\r\n#### %s skipped\r\n", name);
-                return 0;
-            }
+            if (!strncmp(hung[k], "tx_", 3)) return hung[k];
+    return 0;
+}
+// Progress: N of the sections this run does. The suite's section names are in sections.inc, which the Makefile
+// makes from the sources (tools/sections.sh); the total is those selected and not skipped for an earlier stop. A
+// section the list does not name, or one counted out that runs after all (section_resume), adds itself.
+static const char *const section_names[] = {
+#include "../sections.inc"
+    "", // the end (and an array of one, when a build leaves out every area)
+};
+#define SECTION_NAMES (sizeof section_names / sizeof section_names[0] - 1)
+static unsigned char section_counted[SECTION_NAMES];
+static int sections_total = -1, sections_started;
+static void sections_count(void)
+{
+    sections_total = 0;
+    for (unsigned k = 0; k < SECTION_NAMES; k++) {
+        section_counted[k] = section_selected(section_names[k]) && !section_hung(section_names[k]);
+        sections_total += section_counted[k];
+    }
+}
+static void section_progress(const char *name)
+{
+    if (sections_total < 0) sections_count();
+    unsigned k = 0;
+    while (k < SECTION_NAMES && strcmp(section_names[k], name)) k++;
+    if (k == SECTION_NAMES || !section_counted[k]) sections_total++;
+    if (k < SECTION_NAMES) section_counted[k] = 1;
+    sections_started++;
+    const unsigned seconds = (unsigned)((GetTickCount() - probe_started) / 1000);
+    char line[64];
+    snprintf(line, sizeof line, "%d/%d %s %u:%02u", sections_started, sections_total, name, seconds / 60, seconds % 60);
+    live("[%d/%d] %s  %u:%02u", sections_started, sections_total, name, seconds / 60, seconds % 60);
+    state_add("progress", line);
+}
+static int section_begin(const char *name)
+{
+    const char *hung_by = section_hung(name);
+    if (hung_by && !strcmp(hung_by, name)) {
+        out("%s: skipped, it stopped an earlier run", name);
+        data("\r\n#### %s skipped\r\n", name);
+        return 0;
+    }
+    if (hung_by) {
+        static int said;
+        if (!said++) out("texture sections: skipped, %s stopped an earlier run", hung_by);
+        data("\r\n#### %s skipped\r\n", name);
+        return 0;
+    }
     if (!section_selected(name)) { data("\r\n#### %s skipped\r\n", name); return 0; }
     // A clear screen at each section, so a GPU error report from nxdk's pbkit fits whole (the debug screen clears
     // itself when text reaches its bottom).
     debugClearScreen();
-    live("%s", name);
+    section_progress(name);
     state_add("start", name);
     section_errors_logged = 0;
     data("\r\n#### %s\r\n", name);

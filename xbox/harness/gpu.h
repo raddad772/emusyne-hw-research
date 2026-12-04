@@ -106,6 +106,22 @@ static int gpu_until(uint32_t offset, uint32_t mask, uint32_t want, DWORD ms)
         if (GetTickCount() - start > ms) return 0;
     return 1;
 }
+// The FIFO held: the cache's puller and pusher, the DMA pusher and PGRAPH's FIFO access off.
+static void gpu_fifo_hold(void)
+{
+    VIDEOREG(NV_PFIFO_CACHES) = 0;
+    VIDEOREG(NV_PFIFO_CACHE1_DMA_PUSH) = 0; // the pusher fetches no more
+    VIDEOREG(NV_PFIFO_CACHE1_PULL0) = 0;    // the puller sends no more
+    VIDEOREG(NV_PFIFO_CACHE1_PUSH0) = 0;
+    VIDEOREG(NV_PGRAPH_FIFO) = 0;
+}
+// PGRAPH reset through PMC_ENABLE, as pb_init does: its bit off, then on, and PGRAPH's pending interrupts cleared.
+static void gpu_pgraph_reset(void)
+{
+    VIDEOREG(NV_PMC_ENABLE) = VIDEOREG(NV_PMC_ENABLE) & NV_PMC_ENABLE_PGRAPH_DISABLED;
+    VIDEOREG(NV_PMC_ENABLE) = VIDEOREG(NV_PMC_ENABLE) | NV_PMC_ENABLE_PGRAPH_ENABLED;
+    VIDEOREG(NV_PGRAPH_INTR) = 0xffffffffu;
+}
 // The GPU started again from nothing: FIFO puller and pusher held, CACHE1 and RUNOUT emptied, PGRAPH reset through
 // PMC_ENABLE (as pb_init does), then pbkit stopped and started. Every wait is bounded: pb_kill's own waits would not
 // end on a GPU still busy, so it is called only once PGRAPH reads idle. The state file gets "start gpu_fresh_N"
@@ -124,11 +140,7 @@ static int gpu_fresh(void)
     snprintf(name, sizeof name, "gpu_fresh_%u", ++gpu_fresh_count);
     gpu_regs("fresh, before");
     state_add("start", name);
-    VIDEOREG(NV_PFIFO_CACHES) = 0;
-    VIDEOREG(NV_PFIFO_CACHE1_DMA_PUSH) = 0; // the pusher fetches no more
-    VIDEOREG(NV_PFIFO_CACHE1_PULL0) = 0;    // the puller sends no more
-    VIDEOREG(NV_PFIFO_CACHE1_PUSH0) = 0;
-    VIDEOREG(NV_PGRAPH_FIFO) = 0;
+    gpu_fifo_hold();
     int pusher_idle = 0;
     for (int k = 0; k < 4 && !pusher_idle; k++) {
         VIDEOREG(NV_PFIFO_CACHE1_GET) = VIDEOREG(NV_PFIFO_CACHE1_PUT);
@@ -137,9 +149,7 @@ static int gpu_fresh(void)
     }
     VIDEOREG(NV_PFIFO_CACHE1_GET) = VIDEOREG(NV_PFIFO_CACHE1_PUT);
     VIDEOREG(NV_PFIFO_RUNOUT_GET) = VIDEOREG(NV_PFIFO_RUNOUT_PUT);
-    VIDEOREG(NV_PMC_ENABLE) = VIDEOREG(NV_PMC_ENABLE) & NV_PMC_ENABLE_PGRAPH_DISABLED;
-    VIDEOREG(NV_PMC_ENABLE) = VIDEOREG(NV_PMC_ENABLE) | NV_PMC_ENABLE_PGRAPH_ENABLED;
-    VIDEOREG(NV_PGRAPH_INTR) = 0xffffffffu;
+    gpu_pgraph_reset();
     VIDEOREG(NV_PFIFO_INTR_0) = 0xffffffffu;
     const int idle = gpu_until(NV_PGRAPH_STATUS, 0xffffffffu, 0, 100);
     gpu_regs("fresh, reset");
