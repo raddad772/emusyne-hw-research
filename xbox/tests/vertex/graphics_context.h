@@ -149,7 +149,6 @@ static void ctx_load(void)
     const int loaded = gc_ctx(1);
     if (!loaded) out("  the load did not go idle");
     gc_load_read("after the load");
-#ifndef PROBE_EMULATOR // console only: an emulator may not model a constant written through RDI, and stop on it
     // Are the banks one? c96 through RDI 17h alone.
     static const uint32_t c96[4] = {0x3f800000u, 0x40000000u, 0x40400000u, 0x40800000u}; // x, y, z, w
     VIDEOREG(NV_PGRAPH_RDI_INDEX) = (0x17u << 16) | (96 * 16);
@@ -163,7 +162,6 @@ static void ctx_load(void)
          (unsigned)b17[0], (unsigned)b17[1], (unsigned)b17[2], (unsigned)b17[3], (unsigned)bcc[0], (unsigned)bcc[1],
          (unsigned)bcc[2], (unsigned)bcc[3]);
     out("c96 via RDI 17: 17 %08X.. CC %08X..", (unsigned)b17[0], (unsigned)bcc[0]);
-#endif
     // Nothing taken from the image: once more with the 3D channel bit in word 0.
     gc_take_select(0x17);
     unsigned taken = 0;
