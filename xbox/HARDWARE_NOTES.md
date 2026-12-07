@@ -7,6 +7,10 @@ and `snd_voice_off`; each reference file's second line says which. A rule here w
 "hypothesis". Section names in brackets point at the reference files.
 
 ## Rasterizer and depth
+- **Triangles reaching behind the eye** (corners given with w < 0): with one corner behind, the triangle covers the
+  same pixels whatever that corner's w (-1, -0.25, -4, -0.001, and with the other corners' w 4 or 0.25); with two
+  behind, a small part; with all three behind, nothing. A corner at w = +0.001 draws as with all w at 1
+  (`w_straddle`: 1500, 229, 0 and 3175 of 12288 sampled pixels).
 - **Positions:** each corner is truncated to 1/16 pixel before setup, and depths are floored, not rounded
   (`r15_depths`: 128 of 128 depths exact under that rule).
 - **Depth between two steps** floors: a ramp from 1000 to 1001 across 64 pixels reads 1000 until the last pixel
@@ -37,12 +41,25 @@ and `snd_voice_off`; each reference file's second line says which. A rule here w
 - **A PGRAPH reset** (PMC_ENABLE's PGRAPH bit off, then on, as Xbox Direct3D does when it sets the device up again)
   keeps all 192 transform-constant rows and the vertex program memory: a program left at slot 100 runs the same after
   a reset and a fresh setup without being sent again (`xf_reset`).
+- **At a program's start** (launched from the dashboard) PMC_ENABLE reads 01110000h: PGRAPH and PFIFO are off. Once
+  PGRAPH is switched on, rows c96-c191 all read 0 (`inherit`).
+- **A graphics context load replaces the constants only for a 3D context.** Loading a context (CHANNEL_CTX_STATUS 1)
+  whose image's word 0 has bit 0 clear takes no row; with bit 0 set it takes all 192 rows from the image (offset
+  231Ch, 16 bytes a row, words w, z, y, x) into both RDI banks, 17h and CCh. A save (STATUS 2) with CTX_USER 0 writes
+  nothing to the image. A row written through RDI 17h leaves bank CCh as it was (`ctx_load`).
+- **PMC_ENABLE resets keep the constants:** PGRAPH off for 78.84 ms, PFIFO off briefly or for 78.84 ms, and a title
+  launch's sequence (01110000h, 78.779 ms, FFFFFFFFh twice, then PGRAPH's bit off and on) each leave all 192 rows as
+  they were. PMC_ENABLE keeps the bits 13111113h of FFFFFFFFh (`pmc_clear`).
 - **A program's point size (oPts)** is capped at 63 pixels across, as the fixed function's sizes are; SET_POINT_SIZE
   does not scale it (`pts_size`).
 - An inline vertex (immediate mode) sets attribute 3's current value; after array draws, the current value is that of
   the last vertex fetched (`imm_diffuse`, `imm_fetch`).
 
 ## Textures and the fixed pipeline
+- **A 2D texture in a cube-map mode** is addressed with the face's own coordinates divided by the major axis, left in
+  -1..1 (not mapped to 0..1), through the stage's wrap or clamp: +x (-z, y), -x (z, y), +y (x, -z), -y (x, z),
+  +z (x, y), -z (-x, y). Ties go to x, then y; a zero vector reads (0, 0); the vector's length does not matter. All
+  3132 directions, under wrap and clamp (`tx_cube2d`).
 - **Bump matrix:** SET_TEXTURE_SET_BUMP_ENV_MAT's four entries are s's and t's du coefficients, then t's and s's dv
   coefficients: s' = s + m0 du + m3 dv, t' = t + m1 du + m2 dv (`tx_bump_entries`). du and dv are signed bytes / 128
   whatever the filter's sign bits say (`tx_bump`).

@@ -29,6 +29,9 @@
 #include "tests/pixel/pixel.h"
 #include "tests/textures/textures.h"
 #include "tests/vertex/transform_constants.h" // after textures.h: xf_context draws with its tx_* helpers
+#include "tests/vertex/graphics_context.h"    // after transform_constants.h: xf_fill, xf_fill_word
+#include "tests/textures/cube_2d.h"           // after textures.h: tx_* helpers
+#include "tests/raster/clipping.h"            // after textures.h: tx_* helpers
 #endif
 #ifndef PROBE_NO_SYSTEM
 #include "tests/system/system.h"
@@ -217,6 +220,9 @@ int main(void)
     sy_video("before", 0);
     field_sample(0);
 #endif
+#ifndef PROBE_NO_GRAPHICS
+    inherit();                   // before the video mode is set or the GPU started
+#endif
     video_set();
 #ifndef PROBE_NO_SYSTEM
     field_sample(1);
@@ -289,6 +295,10 @@ int main(void)
         // Last, so every section above keeps the state it was measured in.
         tx_late_tests();         // tx_csc tx_lodbias tx_edge tx_edge_sw pts_size
         xf_tests();              // xf_context xf_reset pg_regs
+        ctx_load();
+        pmc_clear();
+        tx_cube2d();
+        w_straddle();
         bl_x8();
     }
 #endif
