@@ -23,7 +23,7 @@ Sections run in this order (names as they appear in the output and in `reference
 | Current values | imm_diffuse, imm_shadow, imm_fetch | tests/vertex/current_values.h |
 | Polygon offset, clip range | off_cal, off_ends, off_title2 | tests/raster/depth_range.h |
 | Rasterizer | r15_edges, r15_depths, r15_w, r15_textures, r15_quads | tests/raster/rasterizer.h |
-| Textures, later | tx_csc, tx_lodbias, tx_edge, tx_edge_sw, pts_size | tests/textures/textures.h |
+| Textures, later | tx_csc, tx_lodbias, tx_edge, tx_edge_sw, tx_under, pts_size | tests/textures/textures.h |
 | Transform constants | xf_context, xf_reset, pg_regs | tests/vertex/transform_constants.h |
 | Graphics contexts, resets | inherit (first, before the video mode is set), ctx_load, pmc_clear | tests/vertex/graphics_context.h |
 | 2D textures in cube-map modes | tx_cube2d | tests/textures/cube_2d.h |

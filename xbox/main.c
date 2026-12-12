@@ -293,7 +293,7 @@ int main(void)
         off_title2();
         r15_tests();             // r15_edges r15_depths r15_w r15_textures r15_quads
         // Last, so every section above keeps the state it was measured in.
-        tx_late_tests();         // tx_csc tx_lodbias tx_edge tx_edge_sw pts_size
+        tx_late_tests();         // tx_csc tx_lodbias tx_edge tx_edge_sw tx_under pts_size
         xf_tests();              // xf_context xf_reset pg_regs
         ctx_load();
         pmc_clear();

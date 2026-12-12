@@ -4,7 +4,7 @@
 // back. tx_tests() runs, in order: tx_lod_b, tx_aniso, tx_dxt, tx_kernel, tx_shadow, tx_bump, tx_none, tx_spec,
 // tx_fog, tx_twoside, tx_vsinit, tx_current, tx_yuv, tx_formats, tx_wrap, tx_key, tx_volume, tx_coords, tx_cube,
 // tx_dot, tx_lights, tx_points, tx_palette, tx_spec2, tx_dxt_dither, tx_bump_entries, tx_wrap_v. tx_late_tests() runs
-// tx_csc, tx_lodbias, tx_edge, tx_edge_sw and pts_size after every other graphics section.
+// tx_csc, tx_lodbias, tx_edge, tx_edge_sw, tx_under and pts_size after every other graphics section.
 //
 // Each section's lines are between "#### NAME" and "#### end NAME" in probe-data.txt. Common layouts:
 //   "LABEL n" then hex bytes without spaces, 96 bytes a line (tx_hex): n is the byte count. The label says which
@@ -3228,6 +3228,134 @@ static void tx_edge_sw(void)
     tx_end("tx_edge_sw");
 }
 
+// ---------------------------------------------------------------- tx_under: just under and just over a texel edge
+// Which texel the nearest filter picks for a coordinate a little under or over the edge between two texels (tx_edge
+// puts every pixel exactly on one). Each row: 256 pixels, pixel x's coordinate k + d/256 texel, k its edge (x, or
+// 255 - x where the coordinate runs the other way), d one of
+//     0, and -+ each of 1/64 1/32 1/16 0.13 0.25 0.4 0.5 0.6 0.9 1 1.5 2 3 4
+// in 1/256-texel steps (1/64 of a step is 1/16384 texel; the whole steps and more tell a 1/256 grid from a coarser
+// one). The lines give d in ten-thousandths of a step, r or f for a rising or falling coordinate. Texel i's red is i.
+// Counted over the pixels whose k is 1..254: how many pick k, k - 1, k + 1, anything else ("o"); a row without one
+// answer for every pixel adds its texels by pixel.
+//   lin u / lin v   a 256x1 / 1x256 linear (rectangle) A8R8G8B8 texture, coordinates in texels
+//   sw u / sw v     the same swizzled (normalized coordinates, the sampler's other path)
+//   each with the coordinate rising and falling along the row
+//   n512 u / v      a 512x1 / 1x512 swizzled texture, coordinate k/512 - 1e-6 (normalized), rising and falling;
+//                   texel i's red is i & 255, green 255 from 256 up (the column reads 480 of its 512)
+#define UNDER_N 29
+static const double under_d[UNDER_N] = {-4, -3, -2, -1.5, -1, -0.9, -0.6, -0.5, -0.4, -0.25, -0.13, -1.0 / 16, -1.0 / 32,
+                                        -1.0 / 64, 0, 1.0 / 64, 1.0 / 32, 1.0 / 16, 0.13, 0.25, 0.4, 0.5, 0.6, 0.9,
+                                        1, 1.5, 2, 3, 4};
+
+// One draw: 29 strips, 4 pixels thick, 8 apart; along a strip the coordinate goes edge + d/256 at each pixel.
+// across: strips are rows (the coordinate is u); else columns (v). scale: 1 for texel coordinates, 1/256 normalized.
+static void under_run(const char *name, int across, int falling, double scale)
+{
+    for (int o = 0; o < UNDER_N; o++) {
+        const double d = under_d[o] / 256.0;
+        const double first = (falling ? 255.5 : -0.5) + d, last = (falling ? -0.5 : 255.5) + d;
+        for (int k = 0; k < 4; k++) {
+            const int right = k == 1 || k == 2, below = k >= 2;
+            const int tail = across ? right : below; // the strip's other end
+            const double along = (tail ? last : first) * scale;
+            if (across) tx_tex(tx_corner(right ? 256 : 0, o * 8 + below * 4), 0, along, 0.5, 0, 1);
+            else tx_tex(tx_corner(o * 8 + right * 4, below ? 256 : 0), 0, 0.5, along, 0, 1);
+        }
+    }
+    tx_draw();
+    for (int o = 0; o < UNDER_N; o++) {
+        unsigned n = 0, at = 0, under = 0, over = 0, other = 0;
+        for (int i = 0; i < 256; i++) {
+            const uint32_t texel = (across ? tx_px(i, o * 8 + 1) : tx_px(o * 8 + 1, i)) >> 16 & 0xff;
+            const int k = falling ? 255 - i : i;
+            tx_bytes[n++] = (uint8_t)texel;
+            if (k < 1 || k > 254) continue;
+            if ((int)texel == k) at++; else if ((int)texel == k - 1) under++; else if ((int)texel == k + 1) over++; else other++;
+        }
+        // d in ten-thousandths of a step (no %f here): -9000 is 0.9 of a step under the edge.
+        const int d10k = (int)(under_d[o] * 10000.0 + (under_d[o] < 0 ? -0.5 : 0.5));
+        out("under %-5s %c d%+06d: k %u, k-1 %u, k+1 %u, o %u", name, falling ? 'f' : 'r', d10k, at, under, over,
+            other);
+        if ((at && under) || over || other) { // not one answer for the whole row: every pixel
+            char label[64];
+            snprintf(label, sizeof label, "under %s %c d%+06d: texel red by pixel", name, falling ? 'f' : 'r', d10k);
+            tx_hex(label, tx_bytes, n);
+        }
+    }
+    tx_clear();
+}
+
+// 512 texels, coordinate k/512 - 1e-6 (normalized) at pixel k (rising) or 511 - k (falling): 0.13 of a 1/256 step under each edge.
+static void under_nudge(const char *name, int across, int falling)
+{
+    const double nudge = -1e-6;
+    const double first = (falling ? 511.5 : -0.5) / 512.0 + nudge, last = (falling ? -0.5 : 511.5) / 512.0 + nudge;
+    // Across: one row 512 wide. Down: one column, 480 of the 512 (the surface's height), from the first texel.
+    const int length = across ? 512 : 480;
+    const double end = first + (last - first) * length / 512.0;
+    for (int k = 0; k < 4; k++) {
+        const int right = k == 1 || k == 2, below = k >= 2;
+        const int tail = across ? right : below;
+        if (across) tx_tex(tx_corner(right ? length : 0, below * 4), 0, tail ? end : first, 0.5, 0, 1);
+        else tx_tex(tx_corner(right * 4, below ? length : 0), 0, 0.5, tail ? end : first, 0, 1);
+    }
+    tx_draw();
+    unsigned n = 0, at = 0, under = 0, over = 0, other = 0;
+    for (int i = 0; i < length; i++) {
+        const uint32_t c = across ? tx_px(i, 1) : tx_px(1, i);
+        const int texel = (int)(c >> 16 & 0xff) | ((c >> 8 & 0xff) >= 128 ? 256 : 0);
+        const int k = falling ? 511 - i : i;
+        tx_bytes[n++] = (uint8_t)texel;
+        if (k < 1 || k > 510) continue;
+        if (texel == k) at++; else if (texel == k - 1) under++; else if (texel == k + 1) over++; else other++;
+    }
+    out("under %-7s %c: k %u, k-1 %u, k+1 %u, o %u", name, falling ? 'f' : 'r', at, under, over, other);
+    if ((at && under) || over || other) {
+        char label[64];
+        snprintf(label, sizeof label, "under %s %s: texel low byte by pixel", name, falling ? "falling" : "rising");
+        tx_hex(label, tx_bytes, n);
+    }
+    tx_clear();
+}
+
+static void tx_under(void)
+{
+    if (!tx_begin("tx_under")) return;
+    uint32_t row_p, col_p, sw_row_p, sw_col_p, k_row_p, k_col_p;
+    uint32_t *row = (uint32_t *)tx_alloc(256 * 4, &row_p), *col = (uint32_t *)tx_alloc(256 * 64, &col_p);
+    uint32_t *sw_row = (uint32_t *)tx_alloc(256 * 4, &sw_row_p), *sw_col = (uint32_t *)tx_alloc(256 * 4, &sw_col_p);
+    uint32_t *k_row = (uint32_t *)tx_alloc(512 * 4, &k_row_p), *k_col = (uint32_t *)tx_alloc(512 * 4, &k_col_p);
+    for (uint32_t i = 0; i < 256; i++) {
+        row[i] = sw_row[i] = sw_col[i] = 0xff000040u | i << 16 | (255 - i) << 8;
+        col[i * 16] = row[i]; // pitch 64 bytes
+    }
+    for (uint32_t i = 0; i < 512; i++) k_row[i] = k_col[i] = 0xff000040u | (i & 0xff) << 16 | (i >= 256 ? 0xff00u : 0);
+    __asm__ __volatile__("sfence");
+    tx_stages(1, 0, 0, 0);
+    // Linear (rectangle) textures: coordinates in texels.
+    tx_bind(0, row_p, tx_format(0x12, 1, 0, 0), 0x00030303, TX_ON, 1024, TX_NEAREST, 256 << 16 | 1);
+    under_run("lin u", 1, 0, 1.0);
+    under_run("lin u", 1, 1, 1.0);
+    tx_bind(0, col_p, tx_format(0x12, 1, 0, 0), 0x00030303, TX_ON, 64, TX_NEAREST, 1 << 16 | 256);
+    under_run("lin v", 0, 0, 1.0);
+    under_run("lin v", 0, 1, 1.0);
+    // Swizzled textures: normalized coordinates.
+    tx_bind(0, sw_row_p, tx_format(0x06, 1, 8, 0), 0x00030303, TX_ON, 0, TX_NEAREST, 0);
+    under_run("sw u", 1, 0, 1.0 / 256.0);
+    under_run("sw u", 1, 1, 1.0 / 256.0);
+    tx_bind(0, sw_col_p, tx_format(0x06, 1, 0, 8), 0x00030303, TX_ON, 0, TX_NEAREST, 0);
+    under_run("sw v", 0, 0, 1.0 / 256.0);
+    under_run("sw v", 0, 1, 1.0 / 256.0);
+    // 512 texels, minus 1e-6 normalized.
+    tx_bind(0, k_row_p, tx_format(0x06, 1, 9, 0), 0x00030303, TX_ON, 0, TX_NEAREST, 0);
+    under_nudge("n512 u", 1, 0);
+    under_nudge("n512 u", 1, 1);
+    tx_bind(0, k_col_p, tx_format(0x06, 1, 0, 9), 0x00030303, TX_ON, 0, TX_NEAREST, 0);
+    under_nudge("n512 v", 0, 0);
+    under_nudge("n512 v", 0, 1);
+    tx_end("tx_under");
+}
+
 // After every other graphics section (main.c), so the sections above keep the state they were measured in.
 static void tx_late_tests(void)
 {
@@ -3237,6 +3365,7 @@ static void tx_late_tests(void)
     tx_lodbias();
     tx_edge();
     tx_edge_sw();
+    tx_under();
     pts_size();
     gpu_unmask();
 }
