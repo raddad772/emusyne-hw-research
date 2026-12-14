@@ -11,6 +11,14 @@ and `snd_voice_off`; each reference file's second line says which. A rule here w
   same pixels whatever that corner's w (-1, -0.25, -4, -0.001, and with the other corners' w 4 or 0.25); with two
   behind, a small part; with all three behind, nothing. A corner at w = +0.001 draws as with all w at 1
   (`w_straddle`: 1500, 229, 0 and 3175 of 12288 sampled pixels).
+- **Shared edges:** two triangles sharing an edge cover every pixel along it exactly once, in all 204 cases: vertical,
+  horizontal, both diagonals, 4:1 and 1:4 edges, moved across a pixel in 1/16 steps, either winding: no gaps, no
+  pixel covered twice. A pixel whose centre lies exactly on the edge goes to the triangle on the edge's right, or below
+  it for horizontal and shallow (1:4) edges, whichever triangle's winding (`fill_rule`).
+- **Depth ties:** a plane drawn again by the same two triangles, vertices in the same order, ties exactly (EQUAL
+  passes 8192 of 8192). Rotating each triangle's vertices moves 87 pixels by a step (63 nearer, 24 farther); drawing it
+  by the quad's other diagonal moves 277 (254 nearer, 23 farther), so a pixel's depth depends on which triangle covers
+  it and its vertex order (`depth_tie`).
 - **Positions:** each corner is truncated to 1/16 pixel before setup, and depths are floored, not rounded
   (`r15_depths`: 128 of 128 depths exact under that rule).
 - **Depth between two steps** floors: a ramp from 1000 to 1001 across 64 pixels reads 1000 until the last pixel

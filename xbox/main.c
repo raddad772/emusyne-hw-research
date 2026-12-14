@@ -32,6 +32,7 @@
 #include "tests/vertex/graphics_context.h"    // after transform_constants.h: xf_fill, xf_fill_word
 #include "tests/textures/cube_2d.h"           // after textures.h: tx_* helpers
 #include "tests/raster/clipping.h"            // after textures.h: tx_* helpers
+#include "tests/raster/coverage.h"            // after textures.h: tx_* helpers
 #endif
 #ifndef PROBE_NO_SYSTEM
 #include "tests/system/system.h"
@@ -299,6 +300,8 @@ int main(void)
         pmc_clear();
         tx_cube2d();
         w_straddle();
+        fill_rule();
+        depth_tie();
         bl_x8();
     }
 #endif

@@ -28,6 +28,7 @@ Sections run in this order (names as they appear in the output and in `reference
 | Graphics contexts, resets | inherit (first, before the video mode is set), ctx_load, pmc_clear | tests/vertex/graphics_context.h |
 | 2D textures in cube-map modes | tx_cube2d | tests/textures/cube_2d.h |
 | Clipping behind the eye | w_straddle | tests/raster/clipping.h |
+| Shared edges, depth ties | fill_rule, depth_tie | tests/raster/coverage.h |
 | Blending | bl_x8 | tests/pixel/pixel.h |
 | Sound (APU DSPs) | snd_voice_off, then snd_* | tests/sound/sound.h |
 

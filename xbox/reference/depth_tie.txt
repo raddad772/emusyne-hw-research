@@ -1,0 +1,17 @@
+## section depth_tie
+## console: development kit, kernel 1.0.4627.32769 (debug kernel), 2026-12-13 run of probe build 39; data lines
+same LESS: 0 of 8192 pass
+same LEQUAL: 8192 of 8192 pass
+same EQUAL: 8192 of 8192 pass
+same GEQUAL: 8192 of 8192 pass
+same GREATER: 0 of 8192 pass
+rotated LESS: 63 of 8192 pass
+rotated LEQUAL: 8168 of 8192 pass
+rotated EQUAL: 8105 of 8192 pass
+rotated GEQUAL: 8129 of 8192 pass
+rotated GREATER: 24 of 8192 pass
+other diagonal LESS: 254 of 8192 pass
+other diagonal LEQUAL: 8169 of 8192 pass
+other diagonal EQUAL: 7915 of 8192 pass
+other diagonal GEQUAL: 7938 of 8192 pass
+other diagonal GREATER: 23 of 8192 pass
