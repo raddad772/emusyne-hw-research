@@ -10,7 +10,7 @@ and `snd_voice_off`; each reference file's second line says which. A rule here w
 - **Triangles reaching behind the eye** (corners given with w < 0): with one corner behind, the triangle covers the
   same pixels whatever that corner's w (-1, -0.25, -4, -0.001, and with the other corners' w 4 or 0.25); with two
   behind, a small part; with all three behind, nothing. A corner at w = +0.001 draws as with all w at 1
-  (`w_straddle`: 1500, 229, 0 and 3175 of 12288 sampled pixels).
+  (`w_straddle`: 1500, 229, 0 and 3175 of 12288 sampled pixels, on both machines).
 - **Shared edges:** two triangles sharing an edge cover every pixel along it exactly once, in all 204 cases: vertical,
   horizontal, both diagonals, 4:1 and 1:4 edges, moved across a pixel in 1/16 steps, either winding: no gaps, no
   pixel covered twice. A pixel whose centre lies exactly on the edge goes to the triangle on the edge's right, or below
@@ -76,7 +76,7 @@ and `snd_voice_off`; each reference file's second line says which. A rule here w
 - **A 2D texture in a cube-map mode** is addressed with the face's own coordinates divided by the major axis, left in
   -1..1 (not mapped to 0..1), through the stage's wrap or clamp: +x (-z, y), -x (z, y), +y (x, -z), -y (x, z),
   +z (x, y), -z (-x, y). Ties go to x, then y; a zero vector reads (0, 0); the vector's length does not matter. All
-  3132 directions, under wrap and clamp (`tx_cube2d`).
+  3132 directions, under wrap and clamp (`tx_cube2d`, on both machines).
 - **Bump matrix:** SET_TEXTURE_SET_BUMP_ENV_MAT's four entries are s's and t's du coefficients, then t's and s's dv
   coefficients: s' = s + m0 du + m3 dv, t' = t + m1 du + m2 dv (`tx_bump_entries`). du and dv are signed bytes / 128
   whatever the filter's sign bits say (`tx_bump`).
