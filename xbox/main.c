@@ -322,14 +322,14 @@ int main(void)
 
     // Pages of up to 22 lines under the header; a block starts a new page rather than split.
     const int per_page = 21;
-    static int page_first[128];
+    static int page_first[256];
     int pages = 0, used = 0;
     for (int k = 0; k < line_count; k++) {
         int length = 1;
         if (group_start[k])
             while (k + length < line_count && !group_start[k + length]) length++;
         if (k == 0 || (group_start[k] && used + length > per_page && used) || used >= per_page) {
-            if (pages < 127) page_first[pages++] = k;
+            if (pages < 255) page_first[pages++] = k;
             used = 0;
         }
         used++;

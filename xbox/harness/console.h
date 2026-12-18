@@ -77,7 +77,7 @@ static void wait_ms(int ms) // Sleep, polling the pads
 
 // ---------------------------------------------------------------- output pages
 #define COLS 64
-#define MAX_LINES 900
+#define MAX_LINES 1600
 static char (*lines)[COLS + 1]; // physically contiguous, so an emulator's RAM dump holds them in a row
 static unsigned char group_start[MAX_LINES];
 static int line_count, next_is_group = 1;
