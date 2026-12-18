@@ -124,6 +124,15 @@ and `snd_voice_off`; each reference file's second line says which. A rule here w
 - SET_DOT_RGBMAPPING 5 and 6 are refused with a DATA_ERROR (`tx_dot`).
 - A cube map's zero direction reads +X face texel (0, 0) (`tx_cube`).
 
+## Filters and combiners
+- Hypothesis, until `cmb_round` has run on a console: the pipeline rounds to a whole 255th, halves up, after every
+  texture filter and after every general combiner stage, the x/2 output mapping included. A chain of 2:1 box shrinks
+  (bilinear at the corner four texels share, each level drawn from the one before) then rounds at every level and
+  carries no fraction from one level to the next. Earlier sections agree with the stages' part and with the filter's
+  8 bits: a texel halved N times and then doubled N times by general stages reads its value rounded up to a multiple
+  of 2^N, for N 1 to 4 (`px_c1_scale`, the halves rows), and a texel filtered between n and n + 1 reaches the
+  combiners in whole 255ths (`px_c1_input`).
+
 ## Blending
 - An X8R8G8B8 target's destination alpha reads as 1 whatever its X byte holds; a blended pixel's X byte is written
   00, and pixels outside the draw keep theirs. An A8R8G8B8 target reads its stored alpha (`bl_x8`).

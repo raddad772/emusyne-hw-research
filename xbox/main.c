@@ -33,6 +33,7 @@
 #include "tests/textures/cube_2d.h"           // after textures.h: tx_* helpers
 #include "tests/raster/clipping.h"            // after textures.h and depth_range.h: tx_* helpers, oe_range
 #include "tests/raster/coverage.h"            // after textures.h: tx_* helpers
+#include "tests/pixel/rounding.h"             // after textures.h: tx_* helpers
 #endif
 #ifndef PROBE_NO_SYSTEM
 #include "tests/system/system.h"
@@ -303,6 +304,7 @@ int main(void)
         w_limit();
         fill_rule();
         depth_tie();
+        cmb_round();
         bl_x8();
     }
 #endif

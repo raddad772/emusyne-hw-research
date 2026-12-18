@@ -29,6 +29,7 @@ Sections run in this order (names as they appear in the output and in `reference
 | 2D textures in cube-map modes | tx_cube2d | tests/textures/cube_2d.h |
 | Clipping behind the eye, the w-buffer's end | w_straddle, w_limit | tests/raster/clipping.h |
 | Shared edges, depth ties | fill_rule, depth_tie | tests/raster/coverage.h |
+| Rounding in filters and combiner stages | cmb_round (not yet run on a console) | tests/pixel/rounding.h |
 | Blending | bl_x8 | tests/pixel/pixel.h |
 | Sound (APU DSPs) | snd_voice_off, then snd_* | tests/sound/sound.h |
 
@@ -99,8 +100,9 @@ console too, and a few tables depend on state left by the sections before them.
 it came from. Most sections were measured on one retail console (kernel 1.0.5838.1, HDTV pack, a 1.2/1.3-class
 board); `pts_size`, `xf_context`, `xf_reset`, `tx_edge_sw`, `snd_voice_off`, `inherit`, `ctx_load`, `pmc_clear`,
 `tx_cube2d` and `w_straddle` on a development kit (debug kernel
-1.0.4627.32769, HDTV pack). All of it comes from runs of the probe builds this suite was made from. One machine is
-one machine: a rule here may differ on another board revision. Results from other consoles are welcome.
+1.0.4627.32769, HDTV pack). All of it comes from runs of the probe builds this suite was made from. `cmb_round` has
+not been run on a console yet and has no reference. One machine is one machine: a rule here may differ on another
+board revision. Results from other consoles are welcome.
 
 On a debug kernel the sound start-up looks for the voice mix before it starts AC97 output, because on the development
 kit starting AC97 slowed the APU's sample counter to about a twentieth and nothing was mixed; a retail kernel starts
