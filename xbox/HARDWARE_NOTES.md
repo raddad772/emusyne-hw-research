@@ -103,6 +103,13 @@ and `snd_voice_off`; each reference file's second line says which. A rule here w
   row, linear and swizzled, u and v, rising and falling, gave one answer for all its pixels, so the pick is not rounded
   to the 1/256 grid first: the sampler keeps more than 8 fraction bits. A 512-texel coordinate k/512 - 1e-6
   (normalized) picks texel k - 1 (`tx_under`).
+- **Nearest filter on texel edges across a whole picture:** a 640x480 linear texture drawn 1:1 by two triangles, the
+  corners .5 or .53125 past the pixel grid and the coordinates on texel edges, so that every pixel's center falls
+  exactly on an edge, reads the texel to the left in 27223 of 99856 sampled pixels (27%) and the texel above in 36333
+  (36%), the same counts for both corners: over 640 pixels the interpolated coordinate falls a little under the edge
+  here and there, where `tx_edge`'s 256-pixel quads picked the floor at every pixel. With the coordinates 1/64 texel
+  or more past the edges, or on texel centers, every pixel reads its own texel. Measured on the retail console by a
+  full-picture copy in probe build 41 that is not in this suite, so there is no reference file.
 - SET_TEXTURE_FILTER's LOD bias (bits 12:0, signed, in 256ths) is applied in full, down to -5.0 (`tx_lodbias`).
 - **Color space conversion (CONTROL0 COLOR_SPACE_CONVERT):** the combiners see the YUV texture's Y, Cb and Cr; the
   conversion to RGB is applied to the combiners' output (`tx_csc`).
