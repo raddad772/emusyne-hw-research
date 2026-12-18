@@ -18,16 +18,16 @@ Sections run in this order (names as they appear in the output and in `reference
 | Depth | wcases, zmodes, z24_end, z24_title | tests/raster/depth_range.h |
 | Pixel, combiners | px_c1_* .. px_c8, px_r1 .. px_r20, px_lines, px_points, px_aa2 | tests/pixel/pixel.h |
 | GPU front end | sy_dma_get, mk_pfifo_shadow, mk_report_dma, mk_overlap | tests/system/gpu_frontend.h |
-| System | sy_cpuid .. sy_mxcsr, mk_e9 | tests/system/system.h |
+| System | sy_cpuid, sy_vblank, fields, sy_ptimer .. sy_mxcsr, mk_e9 | tests/system/system.h |
 | Textures, fixed pipeline | tx_* | tests/textures/textures.h |
 | Current values | imm_diffuse, imm_shadow, imm_fetch | tests/vertex/current_values.h |
 | Polygon offset, clip range | off_cal, off_ends, off_title2 | tests/raster/depth_range.h |
 | Rasterizer | r15_edges, r15_depths, r15_w, r15_textures, r15_quads | tests/raster/rasterizer.h |
-| Textures, later | tx_csc, tx_lodbias, tx_edge, tx_edge_sw, tx_under, pts_size | tests/textures/textures.h |
+| Textures, later | tx_csc, tx_lodbias, tx_edge, tx_edge_sw, tx_under, pts_size, tx_place | tests/textures/textures.h |
 | Transform constants | xf_context, xf_reset, pg_regs | tests/vertex/transform_constants.h |
 | Graphics contexts, resets | inherit (first, before the video mode is set), ctx_load, pmc_clear | tests/vertex/graphics_context.h |
 | 2D textures in cube-map modes | tx_cube2d | tests/textures/cube_2d.h |
-| Clipping behind the eye | w_straddle | tests/raster/clipping.h |
+| Clipping behind the eye, the w-buffer's end | w_straddle, w_limit | tests/raster/clipping.h |
 | Shared edges, depth ties | fill_rule, depth_tie | tests/raster/coverage.h |
 | Blending | bl_x8 | tests/pixel/pixel.h |
 | Sound (APU DSPs) | snd_voice_off, then snd_* | tests/sound/sound.h |

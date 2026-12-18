@@ -36,4 +36,6 @@ write and never stopped anything: they are here as `snd_G9`, `snd_G10` and `snd_
 Sections built from draws, programs or vertices taken from commercial games are not ours to publish:
 `scenes`, `titles`, `water`, and `r15_bf2` (a game's reflection, frame to frame); `c96_door` and `c96_stream` (a
 game's lighting program with its constants and vertices, and a stretch of its command stream, run on the chip: the
-console computed what Emusyne does from the same input).
+console computed what Emusyne does from the same input). `tx_place` ran with two more parts, a full-picture copy and a
+glow shrunk and stretched back, both drawn at a game's coordinates; they are left out, and `tx_place` keeps its own
+rows.

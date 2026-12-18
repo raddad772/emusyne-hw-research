@@ -5,8 +5,8 @@
 // pusher runs ahead of PGRAPH. Nothing here writes to EEPROM, flash, a disk, the fan or the SMC, and PCI configuration
 // is only read. The I/O writes are the ones a read needs (RTC index, PIT latch, CF8, all with interrupts off and put
 // back), port 80h, and registers given their own value back for timing; sy_ac97 plays silence and puts its registers
-// back. main.c runs sy_dma_get among the graphics sections, then sy_tests(): sy_cpuid, sy_vblank, sy_ptimer, sy_pci,
-// sy_access, sy_smbus, sy_pm, sy_rtc_pit, sy_ac97, sy_pad, sy_hdd, sy_rcp, sy_trig, sy_xlog, sy_fist, sy_prec,
+// back. main.c runs sy_dma_get among the graphics sections, then sy_tests(): sy_cpuid, sy_vblank, fields, sy_ptimer,
+// sy_pci, sy_access, sy_smbus, sy_pm, sy_rtc_pit, sy_ac97, sy_pad, sy_hdd, sy_rcp, sy_trig, sy_xlog, sy_fist, sy_prec,
 // sy_mxcsr. The PROBE_EMULATOR build leaves out reads an emulator may not model and stop at (some registers, PCI
 // offsets, SMBus devices, ports).
 //
@@ -35,6 +35,11 @@
 //   first 8 words; word 7 is MXCSR_MASK); "rdtsc_pairs 16" (back-to-back RDTSC differences); "pm_then_tsc 64" (32
 //   pairs: PM, TSC from the start); five "tick tsc T pm P" 500 ms apart (the TSC just after PM ticked); "kernel
 //   frequency F tick_increment I" (decimal); four "counter C pm P" (KeQueryPerformanceCounter's low word beside PM).
+// fields: the raster register (600808h, line in bits 10:0) polled until its line falls 601 times, about 10 s; at
+//   each fall the TSC and KeQueryPerformanceCounter (the ACPI timer, 3.375 MHz). Screen lines "fields: N, last line
+//   L" (falls counted after the first, the highest line seen) and "fields: cycles C + M e6, ticks T": the TSC ticks
+//   (M millions and C) and the timer's ticks from the first fall to the last. Rate N * 3375000 / T a second; the TSC
+//   over the same time (C + M e6) * 3375000 / T.
 // sy_ptimer: one line "offset=value" of PTIMER 9200 (numerator), 9210 (denominator), 9400/9410 (TIME_0/TIME_1),
 //   9420 (alarm), 9100/9140 (interrupt, enable), PRAMDAC 680500/68050C and PMC 200; "time0_then_tsc 256" (128 pairs:
 //   TIME_0, TSC from the start, back to back); six "sample time1 time0 tsc pm" 200 ms apart, just after TIME_0 changed.
@@ -1070,6 +1075,33 @@ static void sy_vblank(void)
     if (!section_begin("sy_vblank")) return;
     sy_video("current", 1);
     section_end("sy_vblank");
+}
+// fields: 600 periods of the raster line counter, against the TSC and the ACPI timer.
+static void sy_fields(void)
+{
+    if (!section_begin("fields")) return;
+    uint64_t first = 0, last = 0, first_pm = 0, last_pm = 0;
+    uint32_t before = sy_g(SY_RASTER) & 0x7ff, most = 0;
+    int fields = -1;
+    const uint64_t start = sy_tsc();
+    while (fields < 600) {
+        const uint32_t line = sy_g(SY_RASTER) & 0x7ff;
+        const uint64_t now = sy_tsc();
+        if (line > most) most = line;
+        if (line + 100 < before) { // the counter went back to the top
+            fields++;
+            last = now;
+            last_pm = KeQueryPerformanceCounter();
+            if (!fields) { first = last; first_pm = last_pm; }
+        }
+        before = line;
+        if (now - start > 733000000ull * 20) break; // a counter that stands still
+    }
+    const uint64_t cycles = last - first, ticks = last_pm - first_pm;
+    out("fields: %d, last line %u", fields, (unsigned)most);
+    if (fields > 0)
+        out("fields: cycles %u + %u e6, ticks %u", (unsigned)(cycles % 1000000), (unsigned)(cycles / 1000000), (unsigned)ticks);
+    section_end("fields");
 }
 // Only the current video mode is measured: setting the console's other modes and back locked a console hard.
 
@@ -2128,6 +2160,7 @@ static void sy_tests(void)
 {
     sy_cpuid();
     sy_vblank();
+    sy_fields();
     sy_ptimer();
     sy_pci_dump();
     sy_access();

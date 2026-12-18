@@ -31,7 +31,7 @@
 #include "tests/vertex/transform_constants.h" // after textures.h: xf_context draws with its tx_* helpers
 #include "tests/vertex/graphics_context.h"    // after transform_constants.h: xf_fill, xf_fill_word
 #include "tests/textures/cube_2d.h"           // after textures.h: tx_* helpers
-#include "tests/raster/clipping.h"            // after textures.h: tx_* helpers
+#include "tests/raster/clipping.h"            // after textures.h and depth_range.h: tx_* helpers, oe_range
 #include "tests/raster/coverage.h"            // after textures.h: tx_* helpers
 #endif
 #ifndef PROBE_NO_SYSTEM
@@ -294,12 +294,13 @@ int main(void)
         off_title2();
         r15_tests();             // r15_edges r15_depths r15_w r15_textures r15_quads
         // Last, so every section above keeps the state it was measured in.
-        tx_late_tests();         // tx_csc tx_lodbias tx_edge tx_edge_sw tx_under pts_size
+        tx_late_tests();         // tx_csc tx_lodbias tx_edge tx_edge_sw tx_under pts_size tx_place
         xf_tests();              // xf_context xf_reset pg_regs
         ctx_load();
         pmc_clear();
         tx_cube2d();
         w_straddle();
+        w_limit();
         fill_rule();
         depth_tie();
         bl_x8();

@@ -21,6 +21,11 @@ and `snd_voice_off`; each reference file's second line says which. A rule here w
   it and its vertex order (`depth_tie`).
 - **Positions:** each corner is truncated to 1/16 pixel before setup, and depths are floored, not rounded
   (`r15_depths`: 128 of 128 depths exact under that rule).
+- **Texture coordinates start from the truncated corner:** what a corner has under 1/16 pixel is dropped for the
+  texture coordinates too, not only for coverage. With the first corner at 64 + f (f in 64ths) and the coordinate
+  rising 1, 2 or 8 texels a pixel, across and down, every pixel reads what the corner cut to 1/16 gives: f = 1/64 to
+  3/64 reads as 0, 31/64 as 28/64, 33/64 to 35/64 as 32/64 (576 of 576 pixels within 2/255; the corner as given would
+  give 240 of them). So a corner at .53125 reads the same coordinates as one at .5 (`tx_place`).
 - **Depth between two steps** floors: a ramp from 1000 to 1001 across 64 pixels reads 1000 until the last pixel
   (`r15_depths`).
 - **Polygon offset units** are floored to whole depth steps (toward minus infinity) before they are added
@@ -33,6 +38,10 @@ and `snd_voice_off`; each reference file's second line says which. A rule here w
   - **a B8 color target clamps the offset depth whatever ZCLAMP_EN says**; G8B8 and 32-bit targets cull it, with the
     zeta buffer at offset 0 or bound, and whatever the color mask (`off_title2`).
 - A depth of 2^24 or more is culled even with ZCLAMP_EN (`z24_end`).
+- **A w-buffer's end** (fixed point, CONTROL0 00110001h): a quad of one w stores that w up to 16777215 (16777200
+  stores FFFFF0h). From w = 2^24 on (16777216, 16777218, 16777472, 2^25) it is culled under SET_ZMIN_MAX_CONTROL 1,
+  and drawn with FFFFFFh stored under 11h (ZCLAMP_EN): every pixel, either way. A w past the end is clamped where a z
+  past it is culled (`w_limit`).
 - CLEAR_SURFACE with the color bits F0h on a B8 target is refused with a DATA_ERROR.
 
 ## Vertex unit
@@ -114,6 +123,10 @@ and `snd_voice_off`; each reference file's second line says which. A rule here w
 
 ## System
 - The CPU's TSC runs at 733.333 MHz and the ACPI PM timer at 3.375 MHz (`sy_ptimer`, `snd_A13`).
+- **Field rate** (480i on the HDTV pack): the raster counter (600808h) runs through lines 0-524 and starts again
+  59.9405 times a second by the ACPI timer (600 periods in 33783517 ticks, 10.0099 s); over the same periods the TSC
+  counts at 733.3333 MHz (`fields`). The TSC and the timer keep their nominal ratio, so 59.9405 Hz, 7 ppm above
+  NTSC's 60/1.001, is this unit's display clock running fast against them: a property of the unit as much as a rule.
 - CPUID leaf 0 reports 2 as the highest leaf; this console's stepping is 68Ah (`sy_cpuid`).
 - The hard disk's bus-master DMA takes about 13.3 us plus bytes / 99.7 MB/s for reads that follow on (`sy_hdd`).
 - In 480p the field pin is constant; in 480i it is a once-a-frame pulse (`preamble` field lines, `sy_vblank`).

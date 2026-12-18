@@ -1,0 +1,4 @@
+## section fields
+## console: kernel 1.0.5838.1, 2026-12-16 run of probe build 41; screen lines only (the data file then held none for it)
+| fields: 600, last line 524
+| fields: cycles 616145 + 7340 e6, ticks 33783517

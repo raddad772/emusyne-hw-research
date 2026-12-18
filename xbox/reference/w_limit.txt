@@ -1,0 +1,16 @@
+## section w_limit
+## console: kernel 1.0.5838.1, 2026-12-16 run of probe build 41; screen lines only (the data file then held none for it)
+| w_limit ctl 1 w 16777200: drawn 1024 z FFFFF0
+| w_limit ctl 1 w 16777214: drawn 1024 z FFFFFE
+| w_limit ctl 1 w 16777215: drawn 1024 z FFFFFF
+| w_limit ctl 1 w 16777216: drawn 0 z 123456
+| w_limit ctl 1 w 16777218: drawn 0 z 123456
+| w_limit ctl 1 w 16777472: drawn 0 z 123456
+| w_limit ctl 1 w 33554432: drawn 0 z 123456
+| w_limit ctl 11 w 16777200: drawn 1024 z FFFFF0
+| w_limit ctl 11 w 16777214: drawn 1024 z FFFFFE
+| w_limit ctl 11 w 16777215: drawn 1024 z FFFFFF
+| w_limit ctl 11 w 16777216: drawn 1024 z FFFFFF
+| w_limit ctl 11 w 16777218: drawn 1024 z FFFFFF
+| w_limit ctl 11 w 16777472: drawn 1024 z FFFFFF
+| w_limit ctl 11 w 33554432: drawn 1024 z FFFFFF

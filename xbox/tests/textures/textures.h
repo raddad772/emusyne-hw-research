@@ -4,7 +4,7 @@
 // back. tx_tests() runs, in order: tx_lod_b, tx_aniso, tx_dxt, tx_kernel, tx_shadow, tx_bump, tx_none, tx_spec,
 // tx_fog, tx_twoside, tx_vsinit, tx_current, tx_yuv, tx_formats, tx_wrap, tx_key, tx_volume, tx_coords, tx_cube,
 // tx_dot, tx_lights, tx_points, tx_palette, tx_spec2, tx_dxt_dither, tx_bump_entries, tx_wrap_v. tx_late_tests() runs
-// tx_csc, tx_lodbias, tx_edge, tx_edge_sw, tx_under and pts_size after every other graphics section.
+// tx_csc, tx_lodbias, tx_edge, tx_edge_sw, tx_under, pts_size and tx_place after every other graphics section.
 //
 // Each section's lines are between "#### NAME" and "#### end NAME" in probe-data.txt. Common layouts:
 //   "LABEL n" then hex bytes without spaces, 96 bytes a line (tx_hex): n is the byte count. The label says which
@@ -3356,6 +3356,69 @@ static void tx_under(void)
     tx_end("tx_under");
 }
 
+// ---------------------------------------------------------------- tx_place: a corner's fraction under 1/16 pixel
+// Coverage drops what a corner has under 1/16 pixel (r15_depths). Do the texture coordinates across the shape start
+// from the corner as given, or as cut to 1/16? Each row: a quad 16 pixels long and 4 thick (rows 8 apart) whose first
+// corner is at 64 + f, f in 64ths of a pixel (0 1 2 3 4 31 32 33 34 35 36 48), its coordinate rising g texels a pixel
+// (1, 2, 8) from 20.25 at that corner. The texture is 256x1 (1x256 for v) linear A8R8G8B8, texels alternating 0 and
+// FFh, bilinear: a pixel's red is the coordinate's fraction in 255ths of a texel, or one minus it.
+// "place x|y gG fFF: R R R R R R R R": the red of pixels 66 to 73 along the row, in hex; x along a row (u), y down a
+// column (v). The screen line per direction counts the 288 pixels within 2 of what the corner cut to 1/16 gives, and
+// within 2 of what the corner as given gives (the two agree where f is a whole 16th).
+#define PLACE_N 12
+static const int place_64ths[PLACE_N] = {0, 1, 2, 3, 4, 31, 32, 33, 34, 35, 36, 48};
+static const int place_g[3] = {1, 2, 8};
+// The red a pixel center at `along` reads with the first corner at `corner`: bilinear between alternating 0 and 255.
+static int place_expect(double along, double corner, double g)
+{
+    const double t = 20.25 + g * (along - corner) - 0.5, w = t - floor(t);
+    return (int)floor(t) & 1 ? (int)(255 * (1 - w) + 0.5) : (int)(255 * w + 0.5);
+}
+static void place_run(int across)
+{
+    tx_clear();
+    for (int n = 0; n < PLACE_N * 3; n++) {
+        const double f = place_64ths[n % PLACE_N] / 64.0, g = place_g[n / PLACE_N], side = 8 + n * 8;
+        for (int k = 0; k < 4; k++) {
+            const int right = k == 1 || k == 2, below = k >= 2, tail = across ? right : below;
+            const double along = 64 + f + tail * 16, u = 20.25 + g * 16 * tail;
+            if (across) tx_tex(tx_corner(along, side + below * 4), 0, u, 0.5, 0, 1);
+            else tx_tex(tx_corner(side + right * 4, along), 0, 0.5, u, 0, 1);
+        }
+    }
+    tx_draw();
+    unsigned cut = 0, given = 0;
+    for (int n = 0; n < PLACE_N * 3; n++) {
+        const double f = place_64ths[n % PLACE_N] / 64.0, g = place_g[n / PLACE_N];
+        char line[40];
+        for (int i = 0; i < 8; i++) {
+            const uint32_t c = across ? tx_px(66 + i, 9 + n * 8) : tx_px(9 + n * 8, 66 + i);
+            const int red = (int)(c >> 16 & 0xff), center = 66 + i;
+            snprintf(line + i * 3, 4, "%02x ", (unsigned)red);
+            cut += abs(red - place_expect(center + 0.5, 64 + floor(f * 16) / 16, g)) <= 2;
+            given += abs(red - place_expect(center + 0.5, 64 + f, g)) <= 2;
+        }
+        line[23] = 0; // no space after the last
+        data("place %c g%d f%02d: %s\r\n", across ? 'x' : 'y', place_g[n / PLACE_N], place_64ths[n % PLACE_N], line);
+    }
+    out("place %c: as the corner cut to 1/16 %u, as given %u of 288", across ? 'x' : 'y', cut, given);
+}
+static void tx_place(void)
+{
+    if (!tx_begin("tx_place")) return;
+    uint32_t row_p, col_p;
+    uint32_t *row = (uint32_t *)tx_alloc(256 * 4, &row_p), *col = (uint32_t *)tx_alloc(256 * 64, &col_p);
+    for (uint32_t i = 0; i < 256; i++) row[i] = col[i * 16] = i & 1 ? 0xffffffffu : 0xff000000u; // pitch 64 bytes
+    __asm__ __volatile__("sfence");
+    tx_stages(1, 0, 0, 0);
+    tx_bind(0, row_p, tx_format(0x12, 1, 0, 0), 0x00030303, TX_ON, 1024, TX_SMOOTH, 256 << 16 | 1);
+    place_run(1);
+    tx_bind(0, col_p, tx_format(0x12, 1, 0, 0), 0x00030303, TX_ON, 64, TX_SMOOTH, 1 << 16 | 256);
+    place_run(0);
+    tx_clear();
+    tx_end("tx_place");
+}
+
 // After every other graphics section (main.c), so the sections above keep the state they were measured in.
 static void tx_late_tests(void)
 {
@@ -3367,6 +3430,7 @@ static void tx_late_tests(void)
     tx_edge_sw();
     tx_under();
     pts_size();
+    tx_place();
     gpu_unmask();
 }
 
