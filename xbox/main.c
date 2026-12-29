@@ -11,7 +11,7 @@
 //
 // The whole suite builds as one translation unit: this file includes the harness (harness/) and then every test
 // file (tests/). A test file's sections are called below, in the order they run; README.md says how to pick
-// sections at build time (PROBE_ONLY, PROBE_SKIP, PROBE_NO_*) or with a probe-select.txt beside the XBE.
+// sections at build time (PROBE_ONLY, PROBE_SKIP, PROBE_ALSO, PROBE_NO_*) or with a probe-select.txt beside the XBE.
 #define PROBE_VERSION "1.0"
 #define PROBE_TITLE "Xbox hardware probe " PROBE_VERSION
 
@@ -38,6 +38,8 @@
 #ifndef PROBE_NO_SYSTEM
 #include "tests/system/system.h"
 #include "tests/system/gpu_frontend.h"
+#include "tests/system/machine.h"         // after system.h: sy_* helpers
+#include "tests/system/cpu_timing.h"      // after system.h: sy_* helpers
 #endif
 #ifndef PROBE_NO_SOUND
 #include "tests/sound/sound.h"
@@ -222,6 +224,9 @@ int main(void)
     sy_video("before", 0);
     field_sample(0);
 #endif
+#ifndef PROBE_NO_SYSTEM
+    sy_early();                  // first: RAM size and AGP as the program found them
+#endif
 #ifndef PROBE_NO_GRAPHICS
     inherit();                   // before the video mode is set or the GPU started
 #endif
@@ -283,6 +288,10 @@ int main(void)
     }
     sy_tests();                  // sy_cpuid .. sy_mxcsr
     mk_e9();
+    sy_port61();
+    sy_tray();
+    sy_hdd_info();
+    cpu_timing_tests();          // tm_*
 #endif
 #ifndef PROBE_NO_GRAPHICS
     if (graphics) {
@@ -313,6 +322,9 @@ int main(void)
     sound_tests();
 #else
     out("sound: left out of this build");
+#endif
+#ifndef PROBE_NO_SYSTEM
+    sy_modes(video_set);         // last, and only when asked for by name: sets each video mode the AV pack lists
 #endif
     if (!save_base[0]) out("not saved: run it from the hard disk");
     out("-- end --");

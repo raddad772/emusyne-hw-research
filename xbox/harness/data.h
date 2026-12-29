@@ -26,6 +26,11 @@
 //   every name, e.g. make EXTRA='-DPROBE_SKIP="\",sy_pad,sy_hdd,\""');
 // - run time: a probe-select.txt beside the XBE with lines "only NAME" and/or "skip NAME" (or a prefix ending in
 //   '*': "skip snd_*").
+// sy_modes is not in a run unless it is asked for by name: it sets the console's other video modes, which locked a
+// console in an earlier build (REMOVED.md). It runs when PROBE_ONLY or PROBE_ALSO=",sy_modes," names it at build
+// time, or a probe-select.txt line "only sy_modes" or "also sy_modes" does at run time (the whole name: a prefix
+// with '*' does not ask for it). "also" adds it to a run and leaves the other sections as they were; "skip" still
+// leaves it out.
 // A section left out writes "#### NAME skipped".
 #include <nxdk/mount.h>
 
@@ -189,8 +194,9 @@ static void state_add(const char *what, const char *name)
     snprintf(state_text + used, sizeof state_text - used, "%s %s\r\n", what, name);
     save_text("probe-state.txt", state_text, (unsigned)strlen(state_text));
 }
-// probe-select.txt: 1 if a line "WHAT NAME" (or "WHAT PREFIX*") names the section; *any is set if any WHAT line exists.
-static int select_has(const char *what, const char *name, int *any)
+// probe-select.txt: 1 if a line "WHAT NAME" (or, with prefixes, "WHAT PREFIX*") names the section; *any is set if any
+// WHAT line exists.
+static int select_has(const char *what, const char *name, int *any, int prefixes)
 {
     int found = 0;
     const size_t wn = strlen(what);
@@ -201,28 +207,36 @@ static int select_has(const char *what, const char *name, int *any)
             *any = 1;
             const char *n = at + wn + 1;
             const size_t len = (size_t)(end - n);
-            if (len && n[len - 1] == '*') { if (!strncmp(name, n, len - 1)) found = 1; }
+            if (len && n[len - 1] == '*') { if (prefixes && !strncmp(name, n, len - 1)) found = 1; }
             else if (len == strlen(name) && !strncmp(name, n, len)) found = 1;
         }
         at = *end ? end + 1 : end;
     }
     return found;
 }
+// A section that runs only when it is asked for by name.
+static int section_by_name_only(const char *name) { return !strcmp(name, "sy_modes"); }
 static int section_selected(const char *name)
 {
     char key[28];
     snprintf(key, sizeof key, ",%s,", name);
+    int asked = 0; // by name, at build time
 #ifdef PROBE_ONLY
     if (!strstr(PROBE_ONLY, key)) return 0;
+    asked = 1;
 #endif
 #ifdef PROBE_SKIP
     if (strstr(PROBE_SKIP, key)) return 0;
 #endif
+#ifdef PROBE_ALSO
+    if (strstr(PROBE_ALSO, key)) asked = 1;
+#endif
     (void)key;
-    int any_only = 0, any_skip = 0;
-    const int only = select_has("only", name, &any_only), skip = select_has("skip", name, &any_skip);
-    if (any_only && !only) return 0;
-    return !skip;
+    int any_only = 0, any_skip = 0, any = 0;
+    const int only = select_has("only", name, &any_only, 1), skip = select_has("skip", name, &any_skip, 1);
+    if ((any_only && !only) || skip) return 0;
+    if (!section_by_name_only(name)) return 1;
+    return asked || select_has("only", name, &any, 0) || select_has("also", name, &any, 0);
 }
 // The section that stopped an earlier run and skips this one, or 0. The texture sections share their setup, so one
 // that stopped a run skips them all.
